@@ -90,7 +90,7 @@ function renew() {
     lately = Date.now() - first < 60000;
   if (lately && tries >= 2) return false;
   window.BP.write('bp_tries', lately ? `${first} ${tries + 1}` : `${Date.now()} 1`);
-  location.replace(`${APP}/grades?blueprints=1${ui.c ? `&class=${encodeURIComponent(ui.c.id)}` : ''}`);
+  location.replace(`${APP}/auth/blueprints${ui.c ? `?class=${encodeURIComponent(ui.c.id)}` : ''}`);
   return true;
 }
 /** Where in Averages.io you came from. */

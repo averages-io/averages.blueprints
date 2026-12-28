@@ -74,7 +74,7 @@ for (const back of ['//evil.example', 'https://evil.example', '/\\evil.example',
 {
   const p = await open('/', quick);
   await p.waitForURL(/3000/);
-  check('without a pass: to Averages.io for one', p.url(), 'http://localhost:3000/grades?blueprints=1');
+  check('without a pass: to Averages.io for one', p.url(), 'http://localhost:3000/auth/blueprints');
   await p.context().close();
 }
 
@@ -208,7 +208,7 @@ for (const error of [
   api.error = error;
   const p = await open('/#pass=p', quick);
   await p.waitForURL(/3000/);
-  check(`${error[1]}: gets a new pass`, p.url(), 'http://localhost:3000/grades?blueprints=1');
+  check(`${error[1]}: gets a new pass`, p.url(), 'http://localhost:3000/auth/blueprints');
   await p.context().close();
 }
 {

@@ -42,8 +42,8 @@
 
   window.BP = { APP, read, write, grades, folded: false, first: null, wanted: given.get('class') || '' };
   if (!pass && !read('bp_key')) {
-    // opened from a bookmark: Averages.io knows who this is, and sends them right back
-    location.replace(`${APP}/grades?blueprints=1`);
+    // opened from a bookmark: Averages.io sends them right back with a pass, or to averages.io/blueprints if they aren't signed in
+    location.replace(`${APP}/auth/blueprints`);
     return;
   }
   window.BP.first = pass ? open() : grades();

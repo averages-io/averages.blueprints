@@ -57,8 +57,9 @@ sequenceDiagram
 The API's side, with every rule, is `src/blueprints.ts` in
 [averages.api](https://github.com/averages-io/averages.api). An answer looks like `test/sample.mjs` makes it.
 
-Opened without a pass or a key (from a bookmark), the site goes to `app.averages.io/grades?blueprints=1`, which comes
-right back with a pass, or asks first.
+Opened without a pass or a key (from a bookmark), the site goes to `app.averages.io/auth/blueprints`, which comes
+right back with a pass, or asks first. Someone who isn't signed in to Averages.io goes to `averages.io/blueprints`.
+Only the app can tell, so it's decided there.
 
 ## The fold is in two repos
 
