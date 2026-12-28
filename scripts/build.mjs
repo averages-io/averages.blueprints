@@ -41,8 +41,9 @@ export function build(out = `${ROOT}dist/`) {
   if (/%%\w+%%/.test(page)) throw new Error('something in index.html was not filled in');
   writeFileSync(`${out}index.html`, page);
   writeFileSync(`${out}favicon.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 468 470"><path fill="#0041ba" fill-rule="evenodd" d="${whole}"/></svg>\n`);
-  writeFileSync(`${out}robots.txt`, 'User-agent: *\nAllow: /$\nDisallow: /\n');
+  writeFileSync(`${out}robots.txt`, 'User-agent: *\nAllow: /$\nAllow: /og.png\nDisallow: /\n');
   cpSync(`${ROOT}src/fonts/archivo.woff2`, `${out}archivo.woff2`);
+  cpSync(`${ROOT}src/og.png`, `${out}og.png`);
   // the one script that's inside the page may run because its fingerprint is in the policy. No other inline script can
   const allow = createHash('sha256').update(first).digest('base64');
   writeFileSync(`${out}_headers`, read('_headers').replace('%%FIRST_HASH%%', allow));

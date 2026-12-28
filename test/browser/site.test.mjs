@@ -330,6 +330,17 @@ for (const [width, height] of [
   await p.context().close();
 }
 
+{
+  // what a chat app reads when someone shares the link: only the page and the picture, no scripts
+  const page = await (await fetch(`${SITE}/`)).text(),
+    tag = name => page.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`))?.[1];
+  const picture = await fetch(SITE + new URL(tag('og:image')).pathname),
+    bytes = new DataView(await picture.arrayBuffer());
+  check('a shared link has a title and a picture', [tag('og:title'), tag('twitter:card'), picture.headers.get('content-type')], ['Averages.io Blueprints', 'summary_large_image', 'image/png']);
+  check('the picture is as big as the page says', [bytes.getUint32(16), bytes.getUint32(20)], [+tag('og:image:width'), +tag('og:image:height')]);
+  check('robots.txt lets them load it', /^Allow: \/og\.png$/m.test(await (await fetch(`${SITE}/robots.txt`)).text()));
+}
+
 console.log(`${passed} passed, ${failed} failed`);
 await browser.close();
 for (const s of servers) s.close();

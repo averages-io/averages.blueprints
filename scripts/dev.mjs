@@ -10,7 +10,7 @@ import { build } from './build.mjs';
 import { sample } from '../test/sample.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 
 /** The files the way Cloudflare serves them: with the headers, and index.html for every address that isn't a file. */
 export function serveSite(port, { rebuild = false, api = 'http://localhost:8787' } = {}) {

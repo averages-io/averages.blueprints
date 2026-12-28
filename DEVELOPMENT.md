@@ -35,6 +35,7 @@ port 8787, like the real API with `wrangler dev`, the grades come from there.
 | `src/js/picture.js`, `logo.js` | Save as picture, and the logo as lines |
 | `src/js/start.js` | Addresses, the messages when something's wrong, and the start |
 | `src/css/` | `base` the page, `site` the look, `small` narrower windows, `fold` the sheet |
+| `src/og.png` | The picture a link to the site shows in a chat (1200 x 630). Its words are in `src/index.html` |
 | `src/_headers` | Safety headers. The build adds the fingerprint of `first.js` |
 | `scripts/build.mjs` | Puts `src/` together in `dist/`. The scripts become one file, in the order of its `SCRIPTS` list |
 
