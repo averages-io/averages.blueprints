@@ -330,6 +330,21 @@ for (const [width, height] of [
   await p.context().close();
 }
 
+for (const path of ['/#pass=p', '/algebra-2#pass=p']) {
+  const p = await open(path, quick);
+  await drawn(p);
+  check(
+    `${path}: the legal pages are linked at the foot, in a new tab`,
+    await p.evaluate(() => [...document.querySelectorAll('.bp-foot a')].map(a => [a.textContent, a.href, a.target])),
+    [
+      ['Privacy', 'https://averages.io/privacy-policy', '_blank'],
+      ['Terms', 'https://averages.io/terms', '_blank'],
+      ['Your data', 'https://averages.io/your-data', '_blank'],
+    ],
+  );
+  await p.context().close();
+}
+
 {
   // what a chat app reads when someone shares the link: only the page and the picture, no scripts
   const page = await (await fetch(`${SITE}/`)).text(),

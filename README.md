@@ -31,8 +31,8 @@ Nothing you do here changes a real grade or goes to Schoology.
 - **It only sees grades.** Your classes, your scores and how they're weighted. Not your
   messages, files, name or email, and it can't change anything.
 - **What you try stays on your computer.** What-ifs and plans are saved in your browser and
-  never sent anywhere. They're deleted when you turn Blueprints off and open it again, when
-  someone else opens it on the same computer, or after four months.
+  never sent anywhere. They're deleted the next time Blueprints opens if you turned it off and
+  on again, if someone else opens it on the same computer, or if it's been four months.
 - **Grades aren't stored.** They come from Schoology each time, through
   [the Averages.io API](https://github.com/averages-io/averages.api). All that's kept there
   is that you allowed Blueprints, and when.
