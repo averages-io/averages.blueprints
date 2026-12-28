@@ -34,11 +34,8 @@
   position: absolute;
   inset: 0;
   transform-origin: 0 0;
-  transform-style: preserve-3d;
-}
-.fold-flap {
-  position: absolute;
-  transform-style: preserve-3d;
+  perspective: inherit;
+  perspective-origin: inherit;
 }
 .fold-face {
   position: absolute;
@@ -49,9 +46,11 @@
 }
 /* each part is a picture of its own while it moves. The page's own color is behind its copy, in case the copy takes a moment */
 .fold-sheet,
-.fold-flap,
 .fold-two {
-  will-change: transform; /* not opacity too: that would flatten them */
+  will-change: transform; /* not opacity too: that would flatten the packet */
+}
+.fold-sheet > .fold-face {
+  will-change: transform, opacity;
 }
 .fold-face,
 .fold-dim {
@@ -96,7 +95,7 @@
   width: 62%;
   overflow: visible;
 }
-.fold-flap .fold-logo {
+.fold-sheet .fold-logo {
   width: auto;
   height: 62%;
   aspect-ratio: 468 / 470;

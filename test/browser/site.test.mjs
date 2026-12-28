@@ -330,18 +330,17 @@ for (const [width, height] of [
   await p.context().close();
 }
 
-for (const path of ['/#pass=p', '/algebra-2#pass=p']) {
-  const p = await open(path, quick);
+{
+  const p = await open('/#pass=p', quick);
   await drawn(p);
-  check(
-    `${path}: the legal pages are linked at the foot, in a new tab`,
-    await p.evaluate(() => [...document.querySelectorAll('.bp-foot a')].map(a => [a.textContent, a.href, a.target])),
-    [
-      ['Privacy', 'https://averages.io/privacy-policy', '_blank'],
-      ['Terms', 'https://averages.io/terms', '_blank'],
-      ['Your data', 'https://averages.io/your-data', '_blank'],
-    ],
-  );
+  const foot = () => p.evaluate(() => [[...document.querySelectorAll('.bp-foot a')].map(a => `${a.textContent} ${a.href} ${a.target}`), document.querySelector('.bp-foot p')?.textContent.slice(0, 34) ?? '']);
+  check('all classes: the legal pages are linked at the foot, in a new tab', await foot(), [
+    ['Privacy https://averages.io/privacy-policy _blank', 'Terms https://averages.io/terms _blank', 'Your data https://averages.io/your-data _blank'],
+    '',
+  ]);
+  await p.click('.bp-class');
+  await p.waitForSelector('#bp-graph');
+  check('a class: what this is instead', await foot(), [[], 'Nothing here changes a real grade ']);
   await p.context().close();
 }
 

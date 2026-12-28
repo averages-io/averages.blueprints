@@ -1374,6 +1374,11 @@ button.bp-class:hover h2 {
 .bp-foot {
   overflow: hidden;
 }
+.bp-foot p {
+  max-width: 560px;
+  padding: 26px 24px 8px;
+  color: var(--soft);
+}
 .bp-foot nav {
   display: flex;
   gap: 20px;

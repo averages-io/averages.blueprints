@@ -25,15 +25,31 @@ async function play(moves, total, { speed = 1, backwards = false, hold = false, 
   stage.moving = list;
   if (hold) {
     for (const a of list) a.pause();
+    // the sides that aren't up yet are painted now, too faint to see. Hidden, they'd be painted in the middle of a fold
+    const faint = moves
+      .filter(({ frames }) => frames[backwards ? frames.length - 1 : 0].opacity === 0)
+      .map(({ el }) => el.animate([{ opacity: FAINT }, { opacity: FAINT }], { duration: 1e6, fill: 'both' }));
     await frame();
-    await frame();
-    await frame();
+    await quiet(2, 300);
+    for (const a of faint) a.cancel();
     started?.();
     for (const a of list) stage.hurry ? a.finish() : a.play();
   }
   await Promise.all(list.map(a => a.finished.catch(() => {})));
 }
 const frame = () => new Promise(done => requestAnimationFrame(done));
+/** Too faint to see, but the browser paints it. */
+const FAINT = 0.0015;
+/** Waits until the browser keeps up again (so many quick frames in a row), but never longer than `most` ms. */
+async function quiet(frames, most) {
+  const until = performance.now() + most;
+  for (let last = performance.now(), n = 0; n < frames && last < until; ) {
+    await frame();
+    const now = performance.now();
+    n = now - last < 26 ? n + 1 : 0;
+    last = now;
+  }
+}
 
 /** When a move with this easing is halfway, as a share of its time. */
 function halfway([x1, y1, x2, y2]) {
@@ -78,6 +94,8 @@ function copyOf(page, left, top, W, H) {
   return { copy, settle: () => scrolled.forEach(([el, x, y]) => el.scrollTo(x, y)) };
 }
 
+/** How long each fold takes. The first one swings half the window over, so it gets the most frames. */
+const EACH = [400, 330, 300];
 /** Lays out every fold of a page, with the moves that fold it up. side: what's printed on the back of it. */
 function layOut(page, side) {
   const { box } = stage,
@@ -85,9 +103,8 @@ function layOut(page, side) {
     H = box.clientHeight,
     { folds, w, h } = foldsFor(W, H),
     size = packetOf(W, H, w, h);
-  const each = 300,
-    moves = [],
-    total = folds.length * each + 170,
+  const moves = [],
+    total = EACH.slice(0, folds.length).reduce((sum, ms) => sum + ms, 170),
     layer = make(box, `fold-all on-${side}`),
     sheet = make(layer, 'fold-sheet');
   let settle = () => {};
@@ -100,7 +117,8 @@ function layOut(page, side) {
     moves.push({ el, frames: [...before, { opacity: 1, offset: a }, { opacity: 1, offset: b }, ...after] });
   };
   folds.forEach(({ x, cut, w: fw, h: fh }, n) => {
-    const at = n * each,
+    const each = EACH[n],
+      at = EACH.slice(0, n).reduce((sum, ms) => sum + ms, 0),
       end = at + each,
       last = n === folds.length - 1,
       until = last ? total : end;
@@ -125,9 +143,12 @@ function layOut(page, side) {
       layer.insertBefore(under, sheet);
       between(under, 0, end);
     }
-    const flap = make(sheet, 'fold-flap', { ...goes, transformOrigin: x ? '0 50%' : '50% 0' });
-    const front = make(flap, n ? 'fold-face fold-paper' : 'fold-face fold-page'),
-      back = make(flap, `fold-face fold-paper${last ? '' : folds[n + 1].x ? ' next-x' : ' next-y'}`, { transform: x ? 'rotateY(180deg)' : 'rotateX(180deg)' }, last ? logoOn(side) : '');
+    // the half that turns: its front and its back, each a sheet of its own that swings on the crease. (Both in one 3D box
+    // would be simpler, but Firefox can't tell how big such a box is while it stands on its edge, and draws all of it again
+    // for every frame.) What comes later is on top, so nothing needs sorting by depth
+    const hinge = { ...goes, transformOrigin: x ? '0 50%' : '50% 0' },
+      front = make(sheet, n ? 'fold-face fold-paper' : 'fold-face fold-page', hinge),
+      back = make(sheet, `fold-face fold-paper${last ? '' : folds[n + 1].x ? ' next-x' : ' next-y'}`, hinge, last ? logoOn(side) : '');
     if (!n) {
       const c = copyOf(page, goes.left, goes.top, W, H);
       front.append(c.copy);
@@ -135,8 +156,10 @@ function layOut(page, side) {
     }
     between(front, at, upright);
     between(back, upright, until);
-    const turn = deg => `translateZ(${(n + 1) * (deg / 180)}px) ${x ? `rotateY(${-deg}deg)` : `rotateX(${deg}deg)`}`;
-    moves.push({ el: flap, at, ms: each, ease, frames: [{ transform: turn(0) }, { transform: turn(180) }] });
+    const turn = deg => (x ? `rotateY(${-deg}deg)` : `rotateX(${deg}deg)`),
+      over = x ? ` translateX(${goes.width}px) rotateY(180deg)` : ` translateY(${goes.height}px) rotateX(180deg)`;
+    moves.push({ el: front, at, ms: each, ease, frames: [{ transform: turn(0) }, { transform: turn(180) }] });
+    moves.push({ el: back, at, ms: each, ease, frames: [{ transform: turn(0) + over }, { transform: turn(180) + over }] });
     // light: the flap gets darker as it stands up and lighter as it lies down, and it throws a shadow on what it lands on
     const dim = (el, frames) => moves.push({ el: make(el, 'fold-dim'), at, ms: each, ease, frames });
     dim(front, [{ opacity: 0 }, { opacity: 0.5, offset: 0.5 }, { opacity: 0.5 }]);
@@ -146,7 +169,7 @@ function layOut(page, side) {
   // on its way to the middle while the last fold is still closing
   const x = (W - size.w) / 2,
     y = (H - size.h) / 2,
-    from = (folds.length - 1) * each + each * 0.25;
+    from = total - 170 - EACH[folds.length - 1] * 0.75;
   moves.push({
     el: sheet,
     at: from,
@@ -191,10 +214,12 @@ function hurry() {
 /** Folds a page up. What's left is the packet, with that page's side up. */
 async function foldUp(page, side, speed) {
   const f = layOut(page, side),
-    folding = play(f.moves, f.total, { speed, hold: true });
+    p = packet(f.w, f.h, side); // painted along with the rest, so it can turn over the moment the last fold is down
+  p.style.opacity = FAINT;
+  const folding = play(f.moves, f.total, { speed, hold: true });
   f.settle();
   await folding;
-  const p = packet(f.w, f.h, side);
+  p.style.opacity = '';
   f.layer.remove();
   return p;
 }
@@ -241,7 +266,7 @@ async function arriveFolded() {
   await frame();
   $('#first')?.remove();
   stage.box.classList.remove('desk');
-  await unfold(p, site, 'app', window.BP.read('bp_seen') ? 1.6 : 1.1); // faster once you've seen it
+  await unfold(p, site, 'app', window.BP.read('bp_seen') ? 1.4 : 1.1); // faster once you've seen it
   window.BP.write('bp_seen', '1');
   closeStage();
 }
@@ -252,10 +277,10 @@ async function leave() {
   keep(true);
   if (!calm()) {
     openStage();
-    const p = await foldUp(site, 'app', 1.6);
+    const p = await foldUp(site, 'app', 1.4);
     stage.box.classList.add('desk');
     site.hidden = true;
-    await turnOver(p, 'io', 1.6);
+    await turnOver(p, 'io', 1.4);
   }
   location.assign(`${APP}${backTo()}${calm() ? '' : '#unfold'}`);
 }
