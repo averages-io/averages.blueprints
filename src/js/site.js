@@ -85,7 +85,8 @@ function watch(canvas) {
 }
 
 /* ---------- changing things ----------
-   Every change goes through here: it can be taken back, a pinned grade is worked out again and the page follows.
+   Every change goes through here: it can be taken back, and the page follows. The target you picked under Reach a grade
+   is worked out again when more or less is coming up, and lets go when you change a score yourself (offTarget).
    key: changes with the same key right after each other are one step back, not ten. live: more of it is on the way. */
 function change(f, { key = null, ms, live } = {}) {
   const before = snapshot(),
@@ -110,6 +111,10 @@ function step(from, to) {
   restore(from.pop());
   lastKey = null;
   refresh();
+}
+/** Before a score is changed by hand: the target lets go, and what it filled in goes back to a "?". Undo brings it back. */
+function offTarget() {
+  ui.c.goal = ui.why = null;
 }
 const undo = () => step(past, future),
   redo = () => step(future, past);
@@ -137,6 +142,8 @@ function refresh({ live = false, ms } = {}) {
   if (!ui.c) return updateHome();
   if (ui.sel) ui.sel = itemsOf(ui.c).find(a => a.id === ui.sel.id) || null;
   plot.sel = ui.sel;
+  // the score under the pointer can be gone: one you added, and took back
+  if (plot.hot && !plot.hot.cols && !itemsOf(ui.c).includes(plot.hot)) plot.hot = null;
   if (live) plot.go(0, easeOut, { live });
   else plot.go(ms);
   drawHead();
@@ -275,6 +282,7 @@ function showClass(c) {
   const stay = !!ui.c && !!plot;
   Object.assign(ui, { c, sel: null, why: null, low: false, find: '' });
   ui.open.clear();
+  if (stay) plot.hot = null; // the pointer can still be on a score of the class before (the browser's Back)
   if (!stay) {
     minis = [];
     sizes.disconnect();
@@ -364,7 +372,7 @@ function zoomTo(n) {
 /* ---------- pulling columns ---------- */
 let drag = null; // { a, from, top, moved, before }
 let touch = matchMedia('(pointer: coarse)').matches;
-const stepOf = a => (a.p <= 20 ? 0.5 : 1);
+const stepOf = a => (sizeOf(a) <= 20 ? 0.5 : 1);
 
 let shift = false; // held down: a click turns a score into a ?, or back
 /** What the pointer is over: { b, q } from the graph, or null. */
@@ -399,7 +407,7 @@ function pickFrom(id) {
 }
 function grab(e, a) {
   if (a.out) return;
-  drag = { a, from: e.clientY / grown, top: a.v == null ? null : plot.y(a.v / a.p), most: Math.max(a.p, a.v ?? 0, a.s ?? 0), moved: false, before: snapshot() };
+  drag = { a, from: e.clientY / grown, top: a.v == null ? null : plot.y(a.v / sizeOf(a)), most: Math.max(sizeOf(a), a.v ?? 0, a.s ?? 0), moved: false, before: snapshot() };
   e.currentTarget.setPointerCapture(e.pointerId);
 }
 function pull(e) {
@@ -412,12 +420,12 @@ function pull(e) {
     future.length = 0;
     lastKey = null;
     ui.sel = a;
-    a.goal = false;
+    offTarget();
   }
   const y = drag.top == null ? spotOn(plot.canvas, e)[1] : drag.top + e.clientY / grown - drag.from,
     by = stepOf(a);
   // extra credit you already have can be pulled back up to, but not past
-  const v = clamp(Math.round((Math.max(plot.share(y), 0) * a.p) / by) * by, 0, drag.most);
+  const v = clamp(Math.round((Math.max(plot.share(y), 0) * sizeOf(a)) / by) * by, 0, drag.most);
   if (v === a.v) return;
   a.v = v;
   a.goal = a.open = false;
@@ -536,7 +544,7 @@ function placeTip() {
   if (!q && !b) return void (tip.hidden = true);
   tip.hidden = false;
   tip.innerHTML = q
-    ? `<b>${esc(a.t)}</b><span>${shift && !drag ? (a.open ? `Click to put ${plain(a.s)} back` : a.v == null && !a.out ? 'Already a ?' : 'Click to make it a ?') : about(a)}</span>`
+    ? `<b>${esc(a.t)}</b><span>${shift && !drag ? (a.open && !a.goal ? `Click to put ${plain(a.s)} back` : a.v == null && !a.out ? 'Already a ?' : 'Click to make it a ?') : about(a)}</span>`
     : `<b>${esc(b.k.n)}</b><span>${plural(b.k.a.length, 'score')}. Click to look closer.</span>`;
   const x = q ? q.x + q.w / 2 : (b.x + b.right) / 2,
     top = q ? (q.empty > 0.5 || a.v == null ? plot.top : Math.min(q.y, q.real)) : Math.min(...b.cols.map(z => z.y));
@@ -546,10 +554,11 @@ function placeTip() {
 }
 /** A score in words. */
 function about(a) {
-  if (a.out) return a.s == null ? 'Left out' : `Left out. It was ${plain(a.s)} of ${plain(a.p)}`;
-  if (a.open) return `${a.goal ? `${plain(a.v)} of ${plain(a.p)}. What you'd need` : 'You made this a ?'}. Real score: ${plain(a.s)}`;
+  if (a.out) return a.s == null ? 'Left out' : `Left out. It was ${inPoints(a, a.s)}`;
+  if (a.open) return `${a.goal ? `${inPoints(a)}. What you'd need` : 'You made this a ?'}. Real score: ${plain(a.s)}`;
+  if (!a.p && a.v == null) return 'Extra credit. Type the points you’d get';
   if (a.v == null) return a.mine ? `Not taken yet, out of ${plain(a.p)}` : `Not graded yet${a.d ? `, due ${a.d}` : ''}`;
-  const score = `${plain(a.v)} of ${plain(a.p)}, ${Math.round((a.v / a.p) * 100)}%`;
+  const score = a.p ? `${inPoints(a)}, ${Math.round((a.v / a.p) * 100)}%` : inPoints(a);
   if (a.goal) return `${score}. What you'd need`;
   return a.s != null && a.v !== a.s
     ? `${score}. Real score: ${plain(a.s)}`
@@ -564,33 +573,34 @@ function about(a) {
 function setScore(a, v, live = false) {
   change(
     () => {
+      offTarget();
       a.v = v;
       a.goal = a.out = a.open = false;
     },
     { key: `s${a.id}`, ms: 200, live },
   );
-  speak(`${v == null ? 'Empty' : `${plain(v)} of ${plain(a.p)}`}. Your grade: ${pct(gradeOf(ui.c))}`);
+  speak(`${v == null ? 'Empty' : inPoints(a, v)}. Your grade: ${pct(gradeOf(ui.c))}`);
 }
 function stepBy(n) {
   const a = ui.sel;
   if (a.out) return;
-  setScore(a, clamp((a.v ?? Math.round(a.p * 0.8)) + n, 0, Math.max(a.p, a.v ?? 0, a.s ?? 0)));
+  setScore(a, clamp((a.v ?? Math.round(a.p * 0.8)) + n, 0, a.p ? Math.max(a.p, a.v ?? 0, a.s ?? 0) : 1000));
 }
-/** "45", "45/50" or "90%". undefined: not a score. null: empty. */
+/** "45", "45/50" or "90%". For extra credit (p is 0) only points. undefined: not a score. null: empty. */
 function readScore(text, p) {
   const t = text.trim().replace(',', '.');
   if (!t) return null;
   if (/^\?+$/.test(t)) return '?';
   const m = /^(\d*\.?\d+)\s*(%|\/\s*\d+)?$/.exec(t);
-  if (!m) return undefined;
-  return Math.min(+(m[2] === '%' ? (m[1] * p) / 100 : +m[1]).toFixed(2), p * 1.5);
+  if (!m || (!p && m[2] === '%')) return undefined;
+  return Math.min(+(m[2] === '%' ? (m[1] * p) / 100 : +m[1]).toFixed(2), p ? p * 1.5 : 1000);
 }
 function drawDock() {
   const dock = $('#bp-dock'),
     a = ui.sel;
   dock.classList.toggle('on', !!a);
   if (!a) {
-    const over = itemsOf(ui.c).some(isOver),
+    const over = itemsOf(ui.c).some(a => isOver(a) || (!a.p && a.v > 0 && !a.out)),
       kind = `-${touch}${over}`;
     if (dock.dataset.for === kind) return;
     dock.dataset.for = kind;
@@ -609,7 +619,7 @@ function drawDock() {
         <div class="bp-what"><b>${esc(a.t)}</b><span>${esc(k.n)}, ${a.mine ? 'you added this' : whenOf(a).replace(/^Due/, 'due')}</span></div>
         <div class="bp-num">${
           a.out
-            ? `<span>${a.s == null ? '' : `${plain(a.s)} of ${plain(a.p)}, `}not counted</span>`
+            ? `<span>${a.s == null ? '' : `${inPoints(a, a.s)}, `}not counted</span>`
             : `<button data-by="-1" data-key="less" aria-label="One point less">${icon('minus')}</button><input id="bp-score" data-key="score" inputmode="decimal" autocomplete="off" aria-label="Score" placeholder="?"><button data-by="1" data-key="more" aria-label="One point more">${icon('plus')}</button>${a.mine ? `<label>of<input id="bp-of" data-key="of" inputmode="numeric" autocomplete="off" aria-label="Out of how many points" value="${plain(a.p)}"></label>` : `<span>of ${plain(a.p)}</span>`}`
         }</div>
         <div class="bp-fx"></div>
@@ -627,16 +637,16 @@ function drawDock() {
   $('[data-near="1"]', dock).disabled = at < 0 || at === list.length - 1;
   if (box && (document.activeElement !== box || readScore(box.value, a.p) !== a.v)) box.value = a.v == null ? '' : plain(a.v);
   // the percent when it's what it is (or what you'd need), and what it does to your grade when you changed it
-  const share = a.v == null ? '–' : `${Math.round((a.v / a.p) * 100)}%`,
+  const share = a.v == null ? '–' : a.p ? `${Math.round((a.v / a.p) * 100)}%` : `+${plain(a.v)}`,
     plainOne = by == null || a.goal;
-  const label = a.goal ? 'what you’d need' : by != null ? 'on your grade' : a.v != null ? 'your real score' : a.mine ? 'not taken yet' : 'not graded yet';
+  const label = a.goal ? 'what you’d need' : by != null ? 'on your grade' : !a.p ? 'extra credit' : a.v != null ? 'your real score' : a.mine ? 'not taken yet' : 'not graded yet';
   $('.bp-fx', dock).innerHTML = `<b class="${plainOne || !by ? 'same' : by < 0 ? 'down' : ''}">${plainOne ? share : signed(by)}</b><span>${label}</span>`;
   if (back) {
     back.hidden = a.s == null || a.out || (a.v === a.s && !a.open);
     back.textContent = `Back to ${plain(a.s ?? 0)}`;
   }
   const open = $('[data-ask]', dock);
-  if (open) open.hidden = a.v == null || a.goal;
+  if (open) open.hidden = a.v == null;
 }
 
 /* ---------- reach a grade ---------- */
@@ -646,9 +656,9 @@ function drawReach() {
     g = gradeOf(c),
     real = letterOf(gradeOf(c, true) ?? 0),
     n = R.open.length,
-    set = itemsOf(c).filter(a => a.s == null && !a.out && a.v != null && !a.goal);
+    set = itemsOf(c).filter(a => a.p && a.s == null && !a.out && a.v != null && !a.goal);
   const more = c.cats.map((k, i) => {
-    const left = k.a.filter(a => realOf(a) == null && !a.out),
+    const left = k.a.filter(a => a.p && realOf(a) == null && !a.out),
       names = left.filter(a => !a.mine).map(a => a.t);
     return `<span>${esc(k.n)}${names.length ? `<small>${esc(names.join(', '))}</small>` : ''}</span><div class="bp-count"><button data-less="${i}" data-key="l${i}" aria-label="One less in ${esc(k.n)}" ${left.some(a => a.mine || a.open) ? '' : 'disabled'}>${icon('minus')}</button><b>${left.length}</b><button data-more="${i}" data-key="m${i}" aria-label="One more in ${esc(k.n)}">${icon('plus')}</button></div>`;
   });
@@ -732,10 +742,13 @@ function drawFar() {
   const list = gradeDays(c),
     H = box.clientHeight,
     say = $('#bp-far-say');
-  if (!list.length) return void (box.innerHTML = '');
+  if (!list.length) {
+    say.textContent = 'Nothing graded yet.';
+    return void (box.innerHTML = '');
+  }
   const all = list.map(q => q.g),
-    lo = Math.min(80, Math.floor((Math.min(...all) - 1) / 10) * 10),
-    hi = 100,
+    lo = Math.max(0, Math.min(80, Math.floor((Math.min(...all) - 1) / 10) * 10)),
+    hi = Math.max(100, Math.ceil(Math.max(...all) / 10) * 10), // extra credit
     l = 30,
     r = 74,
     t = 8,
@@ -809,16 +822,17 @@ function drawList() {
 function row(a) {
   const by = effectOf(ui.c, a),
     r = by ?? 0,
-    top = Math.max(a.p, a.v ?? 0, a.s ?? 0),
-    over = a.v > a.p,
+    full = sizeOf(a),
+    top = Math.max(full, a.v ?? 0, a.s ?? 0),
+    over = a.v > full,
     at = a.v == null ? 0 : (a.v / top) * 100;
-  const css = `${top > a.p ? `--k:${a.p / top};--full:calc(5px + (100% - 12px) * ${a.p / top});--of:${over ? (a.p / a.v) * 100 : 100}%;` : ''}--at:calc(6px + (100% - 12px) * ${at / 100});${a.s != null && a.v !== a.s ? `--was:calc(5px + (100% - 12px) * ${a.s / top});` : ''}${a.out ? '' : realOf(a) == null || a.v > a.s ? '--fill:#0041ba' : a.v < a.s ? '--fill:#e3b5b0' : ''}`;
+  const css = `${top > full ? `--k:${full / top};--full:calc(5px + (100% - 12px) * ${full / top});--of:${over ? (full / a.v) * 100 : 100}%;` : ''}--at:calc(6px + (100% - 12px) * ${at / 100});${a.s != null && a.v !== a.s ? `--was:calc(5px + (100% - 12px) * ${a.s / top});` : ''}${a.out ? '' : realOf(a) == null || a.v > a.s ? '--fill:#0041ba' : a.v < a.s ? '--fill:#e3b5b0' : ''}`;
   const act = a.mine
     ? `<button data-out="${a.id}" data-key="o${a.id}" title="Take it out" aria-label="Take out ${esc(a.t)}">${icon('x')}</button>`
     : `${changed(a) ? `<button data-back="${a.id}" data-key="b${a.id}" title="Back to the real score" aria-label="Back to the real score, ${esc(a.t)}">${icon('undo')}</button>` : ''}<button data-out="${a.id}" data-key="o${a.id}" aria-pressed="${a.out}" title="${a.out ? 'Count it again' : 'Leave it out'}" aria-label="${a.out ? 'Count it again' : 'Leave it out'}, ${esc(a.t)}">${icon(a.out ? 'eyeoff' : 'eye')}</button>`;
   return `<div class="bp-row${a.out ? ' out' : ''}${r > 0 ? ' up' : r < 0 ? ' down' : ''}${a === ui.sel ? ' on' : ''}" data-id="${a.id}">
-    <div class="nm"><b>${esc(a.t)}</b><span>${a.out ? 'Left out' : whenOf(a)}</span></div>
-    <input class="bp-ruler${a.v == null ? ' empty' : ''}${top > a.p ? ' over' : ''}" type="range" min="0" max="${top}" step="${stepOf(a)}" value="${a.v ?? 0}" style="${css}" data-slide="${a.id}" data-key="r${a.id}" aria-label="${esc(a.t)}" aria-valuetext="${a.v == null ? 'empty' : `${plain(a.v)} of ${plain(a.p)}`}" ${a.out ? 'disabled' : ''}>
+    <div class="nm"><b>${esc(a.t)}</b><span>${a.out ? 'Left out' : `${whenOf(a)}${a.p ? '' : ', extra credit'}`}</span></div>
+    <input class="bp-ruler${a.v == null ? ' empty' : ''}${top > full ? ' over' : ''}" type="range" min="0" max="${top}" step="${stepOf(a)}" value="${a.v ?? 0}" style="${css}" data-slide="${a.id}" data-key="r${a.id}" aria-label="${esc(a.t)}" aria-valuetext="${a.v == null ? 'empty' : inPoints(a)}" ${a.out ? 'disabled' : ''}>
     <div class="sc"><input data-type="${a.id}" data-key="t${a.id}" value="${a.v == null ? '' : plain(a.v)}" placeholder="?" inputmode="decimal" autocomplete="off" aria-label="Score for ${esc(a.t)}" ${a.out ? 'disabled' : ''}>of ${plain(a.p)}</div>
     <div class="fx">${by == null ? '' : signed(r)}</div>
     <div class="ac">${act}</div>
@@ -891,6 +905,7 @@ let onPage = null; // the draft's address bar listens here
 const byId = id => itemsOf(ui.c).find(a => a.id === +id);
 const leaveOut = a =>
   change(() => {
+    offTarget();
     if (a.mine) {
       const k = catOf(ui.c, a);
       k.a.splice(k.a.indexOf(a), 1);
@@ -900,14 +915,22 @@ const leaveOut = a =>
   });
 /** Turns a score into a "?": it doesn't count for now, and Reach a grade says what you'd need on it. Again puts it back. */
 function makeOpen(a) {
-  if (a.open) putBack(a);
-  else change(() => Object.assign(a, { v: null, out: false, goal: false, open: a.s != null }));
+  if (a.open && !a.goal) putBack(a);
+  else
+    change(() => {
+      offTarget();
+      Object.assign(a, { v: null, out: false, goal: false, open: a.s != null });
+    });
   speak(`${a.t}, ${about(a)}. Your grade: ${pct(gradeOf(ui.c))}`);
 }
-const putBack = a => change(() => Object.assign(a, { v: a.s, out: false, goal: false, open: false }));
+const putBack = a =>
+  change(() => {
+    offTarget();
+    Object.assign(a, { v: a.s, out: false, goal: false, open: false });
+  });
 /** "?" typed in a box. If it is one already, nothing changes. */
 function askOn(a, box) {
-  if (a.open || a.v == null) box.value = a.v == null ? '' : plain(a.v);
+  if ((a.open && !a.goal) || a.v == null) box.value = a.v == null ? '' : plain(a.v);
   else makeOpen(a);
 }
 const actions = {
@@ -941,8 +964,8 @@ const actions = {
   less: n =>
     change(() => {
       const k = ui.c.cats[+n],
-        mine = k.a.filter(a => a.mine),
-        open = k.a.find(a => a.open);
+        mine = k.a.filter(a => a.mine && a.p),
+        open = k.a.find(a => a.open && a.p);
       if (!mine.length) return void Object.assign(open, { v: open.s, goal: false, open: false });
       k.a.splice(k.a.indexOf(mine.find(a => a.v == null || a.goal) || mine[0]), 1);
     }),
@@ -987,8 +1010,20 @@ site.addEventListener('input', e => {
       askOn(ui.sel, el);
     } else if (v !== undefined && v !== ui.sel.v) setScore(ui.sel, v ?? ui.sel.s);
   } else if (el.id === 'bp-of') {
-    const p = Math.round(+el.value);
-    if (p > 0 && p <= 1000) change(() => (ui.sel.p = p), { key: `p${ui.sel.id}` });
+    const a = ui.sel,
+      p = Math.round(+el.value);
+    if (!el.value.trim() || !(p >= 0 && p <= 1000) || p === a.p) return;
+    change(
+      () => {
+        // out of 0 is extra credit. It keeps its size on the graph, and nobody needs it for a target
+        if (!p) {
+          a.x = catOf(ui.c, a).each ? 100 : a.p;
+          if (a.goal) Object.assign(a, { v: null, goal: false });
+        }
+        a.p = p;
+      },
+      { key: `p${a.id}` },
+    );
   } else if (el.dataset.slide) {
     // the row stays as it is while its handle is being dragged, only what's on it changes
     const a = byId(el.dataset.slide),

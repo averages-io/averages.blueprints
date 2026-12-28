@@ -21,9 +21,10 @@ function takeIn(answer, now = Date.now()) {
         each: !!k.each,
         drop: k.drop || 0,
         a: k.a
-          .filter(a => a.p > 0 && (a.s != null || (a.at && a.at > now - GIVEN_UP)))
+          // out of 0 is extra credit: there once you got some
+          .filter(a => (a.p > 0 ? a.s != null || (a.at && a.at > now - GIVEN_UP) : a.p === 0 && a.s > 0))
           .sort((a, b) => (b.s == null) - (a.s == null) || b.at - a.at)
-          .map(a => ready({ key: a.id, t: a.t, s: a.s, p: a.p, d: dayName(a.at, now) })),
+          .map(a => ready({ key: a.id, t: a.t, s: a.s, p: a.p, d: dayName(a.at, now), ...(k.each && !a.p ? { x: 100 } : {}) })),
       }));
     const slug = slugFor(c.n, slugs),
       out = { id: c.id, n: c.n, per: c.per, slug, goal: null, off: 0, cats },

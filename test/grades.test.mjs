@@ -248,6 +248,41 @@ check('the least you’d need, every time', tried > 500);
   check('something unreadable: starts fresh', fifth.snapshot() === fifth.empty());
 }
 
+// ---------- extra credit: work out of 0 ----------
+{
+  // Los Angeles Unified's own examples of how Schoology counts it (Informational Sheet: Extra Credit)
+  const B = one([{ n: 'All', w: 100, a: [w(30, 45), w(60, 70), w(22, 25), w(75, 80), w(30, 0)] }]);
+  check('by points: on top, and nothing more to earn', near(B.gradeOf(B.c), (217 / 220) * 100));
+  const P = one([{ n: 'All', w: 100, each: true, a: [w(30, 45), w(60, 70), w(22, 25), w(75, 80), w(30, 0)] }]);
+  check('by percent: 30 points are 30 percent more, for the same four scores', near(P.gradeOf(P.c), ((30 / 45 + 60 / 70 + 22 / 25 + 75 / 80 + 0.3) / 4) * 100));
+  for (const X of [B, P]) check('what you lost still adds up to 100 minus the grade', near(X.lostIn(X.c).reduce((sum, q) => sum + q.by, 0), 100 - X.gradeOf(X.c)));
+}
+{
+  const B = one([
+    { n: 'Tests', w: 50, drop: 1, a: [w(40, 50), w(30, 50), w(5, 0), w(0, 0), w(null, 0, 3)] },
+    { n: 'Extra', w: 50, a: [w(10, 0)] },
+  ]);
+  check('only what you got is listed', B.c.cats.map(k => k.a.map(a => a.s)), [[5], [10]].map((x, n) => (n ? x : [40, 30, 5])));
+  check('never the one that gets dropped', [...B.droppedOf(B.c.cats[0])].map(a => a.s), [30]);
+  check('a category with nothing else in it doesn’t count', near(B.gradeOf(B.c), 90));
+}
+{
+  const B = one([{ n: 'Tests', w: 100, a: [w(40, 50), w(null, 50, 3)] }]),
+    a = B.addTo(B.c.cats[0]);
+  check('a new one is worth what they usually are', a.p, 50);
+  a.p = 0;
+  check('out of 0: nothing you need for a target', B.coming(B.c).length, 1);
+  a.v = 4;
+  check('  and your points are on top', [near(B.gradeOf(B.c), 88), B.effectOf(B.c, a)], [true, 8]);
+  B.c.goal = 90;
+  B.applyGoal(B.c);
+  check('  a target counts them in', [a.v, B.itemsOf(B.c).find(q => q.goal).v], [4, 46]);
+  const kept = B.snapshot();
+  B.restore(B.empty());
+  B.restore(kept);
+  check('  and it survives undo and a new visit', [B.itemsOf(B.c)[0].p, B.itemsOf(B.c)[0].v], [0, 4]);
+}
+
 {
   // the scale of the graph, over 100% too (js/plot.js)
   const Plot = new Function('CLASSES', 'itemsOf', 'innerWidth', `${readFileSync(new URL('../src/js/plot.js', import.meta.url), 'utf8')}; return Plot;`)([], () => [], 1366);

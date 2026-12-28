@@ -3,7 +3,8 @@
    weight, oldest score on the left, what's still coming on the right. The black line is the class grade.
    From 50 to 100 each step of the scale is 10%. Everything under 50 shares one step (the axis shows a break), so the
    part where grades really happen gets the room. What's over 100% (extra credit) is a striped cap on top of the column:
-   the more of it the taller, but it never gets taller than the room above the line.
+   the more of it the taller, but it never gets taller than the room above the line. Work out of 0 is all extra credit:
+   striped from top to bottom, and as big as the points it adds.
 
    How it moves: columns are never placed one by one. Only their widths change, and each one starts where the one
    before it ends, so a block is one solid shape in every frame and every line on it stays level or upright. Everything
@@ -18,7 +19,7 @@ const TINT = '#cfdcf6';
 const TINT2 = '#a9c1ef';
 const RED = '#b8322a';
 /** A score with more points than full marks, now or really. */
-const isOver = a => !a.out && Math.max(a.v ?? 0, a.s ?? 0) > a.p;
+const isOver = a => !a.out && a.p > 0 && Math.max(a.v ?? 0, a.s ?? 0) > a.p;
 
 let grown = 1; // how much bigger than normal the page is drawn on a big window (site.js)
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -138,14 +139,15 @@ class Plot {
       const w = this.focus === n ? x1 - x0 : this.snap(used) - start;
       if (this.focus != null && n < this.focus) shift += w + gap;
       const live = k.a.filter(a => !a.out),
-        points = live.reduce((sum, a) => sum + heft(k, a), 0),
+        wide = a => heft(k, a) || (k.each ? 1 : sizeOf(a)),
+        points = live.reduce((sum, a) => sum + wide(a), 0),
         slim = live.length ? Math.min(this.mini ? 5 : 13, w / 6) : w / Math.max(1, k.a.length); // a score that's left out. All of them: they share the room
       const left = w - slim * (k.a.length - live.length),
         known = new Map(b.cols.map(q => [q.a.id, q]));
       let at = 0,
         edge = 0;
       const cols = [...k.a].reverse().map(a => {
-        at += a.out ? slim : points ? (left * heft(k, a)) / points : 0;
+        at += a.out ? slim : points ? (left * wide(a)) / points : 0;
         const next = this.snap(at),
           q = known.get(a.id) || { a, w: old[n] ? 0 : next - edge, fresh: true };
         known.delete(a.id);
@@ -189,9 +191,9 @@ class Plot {
           mid = x + q.to / 2,
           counts = !a.none && !a.out && !q.gone;
         x += q.to;
-        let y = counts && a.v != null ? this.at100(a.v / a.p) : this.base,
-          realY = counts && realOf(a) != null ? this.at100(a.s / a.p) : this.base;
-        if (q.gone && q.beside && a.v != null) y = realY = this.at100(q.beside.a.v / q.beside.a.p);
+        let y = counts && a.v != null ? this.at100(a.v / sizeOf(a)) : this.base,
+          realY = counts && realOf(a) != null ? this.at100(a.s / sizeOf(a)) : this.base;
+        if (q.gone && q.beside && a.v != null) y = realY = this.at100(q.beside.a.v / sizeOf(q.beside.a));
         if (a.v != null) q.made = realOf(a) == null; // all of it is yours: solid blue. A real one that becomes a ? sinks in its own color
         const empty = counts && a.v == null ? 1 : 0,
           text = this.numberFor(a, b.roomy ? q.to : 0, y, realY, lineY, empty);
@@ -487,6 +489,7 @@ class Plot {
     for (const [n, q] of cols.entries()) {
       if (realOf(q.a) != null && q.y - q.real > 0.8) this.lost(q);
       if (this.top - q.y > 0.5) this.extra(q);
+      else if (!q.a.p && base - q.y > 0.5) this.extra(q, base);
       if (q.w > 3) this.faded(q.empty, () => this.slot(q, lit(q), cols[n - 1]));
       if (q.w > 2) this.faded(q.out, () => this.leftOut(q, lit(q)));
       if (q.a.none)
@@ -523,9 +526,10 @@ class Plot {
     const picked = cols.find(q => q.a === this.sel || q.a === this.hot);
     if (picked && !picked.a.out && !this.mini) this.handle(picked);
   }
-  /** What's over 100%: striped, with the 100% line under it. The other way than the red stripes, so they can't be mixed up. */
-  extra(q) {
-    const { g, top } = this,
+  /** What's over 100%: striped, with the 100% line under it. The other way than the red stripes, so they can't be mixed up.
+      top: where the stripes end, the bottom of the graph for work that's all extra. */
+  extra(q, top = this.top) {
+    const { g } = this,
       x = q.x + q.w,
       gap = this.mini ? 4 : 6;
     // white on what's yours, blue on what's real
@@ -550,7 +554,7 @@ class Plot {
       g.stroke();
       g.restore();
     }
-    this.level(q.x, top, x, edge === top ? '#fff' : BLUE, this.mini ? 1 : 1.4);
+    if (top === this.top) this.level(q.x, top, x, edge === top ? '#fff' : BLUE, this.mini ? 1 : 1.4);
   }
   /** Points you gave up: struck out in red. */
   lost(q) {
@@ -611,7 +615,7 @@ class Plot {
   /** Left out: it doesn't count, so it's only a sliver of what it was. */
   leftOut(q, on) {
     const score = q.a.s ?? q.a.v,
-      y = score == null ? this.top : this.at100(score / q.a.p),
+      y = score == null ? this.top : this.at100(score / sizeOf(q.a)),
       x = q.x + q.w,
       c = on ? INK : 'rgba(18,18,18,.55)',
       mid = q.x + q.w / 2;
@@ -704,7 +708,7 @@ class Plot {
     const { g, top } = this,
       a = q.a,
       tall = top - q.y;
-    if (a.v == null || !(a.v > a.p) || !(q.ta > 0.01) || tall < 15) return;
+    if (a.v == null || !a.p || !(a.v > a.p) || !(q.ta > 0.01) || tall < 15) return;
     const text = `+${plain(+(a.v - a.p).toFixed(2))}`,
       yours = realOf(a) == null || (q.y < q.real - 0.3 && q.real > top - tall / 2),
       lit = this.hot === a || this.sel === a;
@@ -731,7 +735,7 @@ class Plot {
     const { g } = this,
       a = q.a,
       empty = a.v == null,
-      text = empty ? '?' : plain(a.v),
+      text = empty ? '?' : `${a.p ? '' : '+'}${plain(a.v)}`,
       mid = q.x + q.w / 2,
       on = y < q.y + 2 && !empty && !(realOf(a) != null && q.real < q.y - 1 && y < q.real);
     // squeezed into another width of type: the old one fades out, the new one fades in
@@ -753,11 +757,11 @@ class Plot {
     const ground = empty || on ? PAPER : solid ? (lit ? DEEP : BLUE) : lit ? TINT2 : TINT;
     g.textAlign = 'center';
     this.faded(q.ta * swap * clamp((room - w + 2) / 2, 0, 1), () => {
-      this.words(text, mid, y, q.tz, ground, empty ? BLUE : solid ? '#fff' : INK, struck);
+      this.words(text, mid, y, q.tz, ground, empty ? BLUE : solid ? '#fff' : INK, struck || (!a.p && !empty));
       if (empty) return;
       this.faded(q.sa, () => {
         this.type(12.5, 500, 'normal');
-        this.words(`of ${plain(a.p)}`, mid, y + 16, 12.5, ground, solid ? '#fff' : SOFT);
+        this.words(a.p ? `of ${plain(a.p)}` : 'extra', mid, y + 16, 12.5, ground, solid ? '#fff' : SOFT, !a.p);
       });
     });
   }

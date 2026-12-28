@@ -5,6 +5,7 @@
    d the day it was graded (or is due), at the same as a time }.
    What you change sits next to it: v your score (null: nothing yet), out left out, mine you added it, goal set by
    Reach a grade, open you turned a real score into a "?". Newest first.
+   Work out of 0 is extra credit: it only adds. x is the size it's drawn at, since 0 has none (sizeOf).
    Nothing in here touches the page, so test/grades.test.mjs can run it by itself. */
 const CLASSES = [];
 let TERM = ''; // "Quarter 2", or '' when Schoology doesn't name one
@@ -47,12 +48,18 @@ let POINTS = { 'A+': 4, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, 
 const round1 = n => Math.round((n + 1e-9) * 10) / 10;
 const letterOf = p => CUTS.find(([cut]) => round1(p) >= cut)[1];
 
-/** How much a score counts inside its category: its points, or the same for each when the teacher averages percents. */
-const heft = (k, a) => (k.each ? 1 : a.p);
+/** How much a score counts inside its category: its points, or the same for each when the teacher averages percents.
+    Extra credit (out of 0): nothing, so it's never a score you could lose points on. */
+const heft = (k, a) => (a.p && k.each ? 1 : a.p);
+/** What a score puts into its category, next to heft. Extra credit the way Schoology counts it: its points go on top, or
+    as that many percent when the teacher averages percents. */
+const adds = (k, a, s) => (a.p ? (s / a.p) * heft(k, a) : k.each ? s / 100 : s);
+/** Full marks. Extra credit has none, so it's drawn out of 10, or of more once it's worth more. */
+const sizeOf = a => a.p || (a.x = Math.max(a.x || 10, a.s || 0, a.v || 0));
 /** The lowest scores of a category, when the teacher drops some. They stay on the page but don't count. */
 function droppedOf(k, scoreOf = a => (a.out ? null : a.v)) {
   if (!k.drop) return NONE;
-  const list = k.a.filter(a => scoreOf(a) != null);
+  const list = k.a.filter(a => a.p && scoreOf(a) != null);
   if (list.length <= k.drop) return NONE;
   return new Set(list.sort((a, b) => scoreOf(a) / a.p - scoreOf(b) / b.p).slice(0, k.drop));
 }
@@ -65,7 +72,7 @@ function averageOf(k, scoreOf) {
   for (const a of k.a) {
     const s = scoreOf(a);
     if (s == null || skip.has(a)) continue;
-    got += (s / a.p) * heft(k, a);
+    got += adds(k, a, s);
     of += heft(k, a);
   }
   return of ? (got / of) * 100 : null;
@@ -119,7 +126,7 @@ function lostIn(c) {
       const skip = droppedOf(k),
         counted = k.a.filter(a => a.v != null && !a.out && !skip.has(a)),
         of = counted.reduce((sum, a) => sum + heft(k, a), 0);
-      return counted.map(a => ({ a, k, by: (1 - a.v / a.p) * (heft(k, a) / of) * (k.w / weight) * 100 }));
+      return counted.map(a => ({ a, k, by: ((heft(k, a) - adds(k, a, a.v)) / of) * (k.w / weight) * 100 }));
     })
     .sort((a, b) => b.by - a.by);
 }
@@ -145,13 +152,13 @@ function gradeDays(c) {
     const seen = new Set(list.slice(0, n + 1));
     out.push({ d: a.d, t: a.t, g: gradeFrom(c, k => averageOf(k, b => (seen.has(b) || undated.has(b) ? b.s : null))) });
   }
-  return out;
+  return out.filter(q => q.g != null); // only extra credit so far: no grade yet
 }
 
 /* ---------- reaching a grade ----------
-   "Still coming" is everything not graded yet that you haven't filled in yourself. For each letter: the least you'd need,
+   "Still coming" is everything not graded yet that you haven't filled in yourself (nobody needs extra credit). For each letter: the least you'd need,
    as the same percent on all of it. */
-const coming = c => itemsOf(c).filter(a => realOf(a) == null && !a.out && (a.v == null || a.goal));
+const coming = c => itemsOf(c).filter(a => a.p && realOf(a) == null && !a.out && (a.v == null || a.goal));
 const needed = (a, x) => Math.min(a.p, Math.ceil(a.p * x - 1e-9));
 function reachOf(c) {
   const open = coming(c),
@@ -180,7 +187,7 @@ function reachOf(c) {
   });
   return { open, worst, best, rows };
 }
-/** Puts the scores a pinned grade needs on the drawing, or takes them off again. */
+/** Puts the scores the target needs on the drawing, or takes them off again. */
 function applyGoal(c) {
   const open = coming(c);
   if (c.goal == null || !open.length) {
@@ -221,7 +228,7 @@ function wayBack(c, cut) {
 /** What a new score in a category is usually out of. */
 function usualPoints(k) {
   const seen = new Map();
-  k.a.filter(a => !a.mine).forEach(a => seen.set(a.p, (seen.get(a.p) || 0) + 1));
+  k.a.filter(a => !a.mine && a.p).forEach(a => seen.set(a.p, (seen.get(a.p) || 0) + 1));
   return [...seen].sort((a, b) => b[1] - a[1])[0]?.[0] || 10;
 }
 function addTo(k) {
@@ -252,6 +259,7 @@ function restore(text) {
         a.open = !!(q && q[3] & 2);
       });
       const mine = list.filter(q => q[4]).map(([id, v, out, goal, [t, p]]) => Object.assign(had.get(id) || { id, s: null, d: '', mine: true }, { t, p, v, out, goal: !!goal }));
+      if (k.each) for (const a of mine) a.x = 100; // a point is a percent there
       k.a = [...mine, ...k.a];
       mine.forEach(a => {
         nextId = Math.max(nextId, a.id);
@@ -286,4 +294,6 @@ const signed = d => {
 const aOr = l => (/^[AF]/.test(l) ? 'an ' : 'a ') + nice(l);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const esc = s => String(s).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+/** "12 of 20", or "5 extra points". */
+const inPoints = (a, v = a.v) => (a.p ? `${plain(v)} of ${plain(a.p)}` : `${plain(v)} extra ${v === 1 ? 'point' : 'points'}`);
 const whenOf = a => (a.mine ? 'You added this' : !a.d ? (a.s == null ? 'No due date' : 'Graded') : a.s == null ? `Due ${a.d}` : a.d);

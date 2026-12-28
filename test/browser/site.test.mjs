@@ -330,6 +330,184 @@ for (const [width, height] of [
   await p.context().close();
 }
 
+// ---------- a target under Reach a grade lets go when you change a score ----------
+{
+  api.answer = sample();
+  const p = await algebra();
+  // the middle of the oldest test, wherever the page is scrolled to
+  const col = async () => {
+    const b = await box(p);
+    return [b.x + 130, b.y + 200];
+  };
+  // what the page saved a moment after the last change: the target, and each changed score (bits: 1 filled in for the target, 2 a ?)
+  const saved = async () => {
+    await p.waitForTimeout(520);
+    return p.evaluate(() => JSON.parse(localStorage.getItem('blueprints') || 'null')?.now[0] ?? { g: null, a: [] });
+  };
+  // the target that's lit, the grade, how many scores were filled in for it, and the target
+  const now = async () => {
+    const { g, a } = await saved();
+    return [...(await p.evaluate(() => [document.querySelector('.bp-rung.on')?.dataset.cut ?? null, document.querySelector('.bp-grade b').textContent])), a.filter(q => q.bits & 1).length, g];
+  };
+  const aim = async () => {
+    await p.evaluate(() => [...document.querySelectorAll('.bp-rung:not(.no):not(.on)')].find(e => e.dataset.cut)?.click());
+    await p.waitForTimeout(80);
+  };
+  const reset = async () => {
+    await p.keyboard.press('Escape');
+    if (await p.locator('[data-over]').count()) await p.click('[data-over]');
+    await p.waitForTimeout(80);
+  };
+  const shiftClick = async () => {
+    await p.mouse.move(5, 5);
+    await p.keyboard.down('Shift');
+    await p.mouse.click(...(await col()));
+    await p.keyboard.up('Shift');
+    await p.waitForTimeout(80);
+  };
+  /** The oldest test, really 46: [score, is it a ?, was it filled in for the target]. */
+  const first = async () => {
+    const q = (await saved()).a.find(q => q.s === 46);
+    return q ? [q.v, !!(q.bits & 2), !!(q.bits & 1)] : [46, false, false];
+  };
+  await aim();
+  const on = await now();
+  check('a target fills in what it takes', [on[0] != null, on[2] > 0, on[0] === String(on[3])], [true, true, true]);
+  await p.mouse.click(...(await col()));
+  check('picking a score to look at it keeps the target', await now(), on);
+  await p.fill('#bp-score', '40');
+  await p.waitForTimeout(80);
+  const typed = await now();
+  check('typing a score lets go of the target, and of what it filled in', [typed[0], typed[2], typed[3]], [null, 0, null]);
+  await p.keyboard.press('Escape');
+  await p.click('[data-undo]');
+  await p.waitForTimeout(80);
+  check('undo brings the target back', await now(), on);
+  await reset();
+  await aim();
+  await shiftClick();
+  check('Shift+click with a target on: a ?, not a number', await first(), [null, true, false]);
+  check('  and the target lets go', (await now())[3], null);
+  await aim();
+  check('a ? takes part in the next target', (await first()).slice(1), [true, true]);
+  await shiftClick();
+  check('Shift+click on what a target filled in: a ? again, not the real score', await first(), [null, true, false]);
+  await shiftClick();
+  check('  and once more puts the real score back', await first(), [46, false, false]);
+  await reset();
+  await aim();
+  const [x, y] = await col();
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x, y + 30, { steps: 5 });
+  await p.mouse.up();
+  await p.waitForTimeout(120);
+  check('pulling a column lets go of the target', [(await now())[3], (await first())[0] < 46], [null, true]);
+  await reset();
+  await aim();
+  await p.evaluate(() => document.querySelector('#bp-more [data-more]').click());
+  await p.waitForTimeout(80);
+  check('one more coming up keeps the target, worked out again', [(await now())[0], (await now())[2] > on[2]], [on[0], true]);
+  await p.context().close();
+}
+
+// ---------- the pointer still on a score that's gone ----------
+{
+  api.answer = sample();
+  const p = await algebra();
+  const b = await box(p),
+    at = [b.x + 130, b.y + 200];
+  await p.mouse.move(...at);
+  await p.goBack().catch(() => {});
+  await p.goto(`${SITE}/algebra-2#pass=p`);
+  await drawn(p);
+  await p.evaluate(() => document.querySelector('#bp-nav [data-class="9001"]').click());
+  await p.waitForTimeout(150);
+  await p.mouse.move(...at);
+  await p.goBack();
+  await p.waitForTimeout(250);
+  check('Back with the pointer on the graph: the class and its grade change together', [await text(p, '.bp-head h1'), await text(p, '.bp-grade b')], ['Algebra 2', '89.2%']);
+  // one that was added, pointed at, and taken back with Ctrl+Z (open() fails on any error)
+  await p.locator('#bp-list [data-more="0"]').click();
+  await p.fill('#bp-score', '50');
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => document.querySelector('#site').scrollTo(0, 0));
+  await p.waitForTimeout(80);
+  const c = await box(p);
+  await p.mouse.move(c.x + 380, c.y + 300);
+  await p.evaluate(() => document.querySelector('[data-undo]').click());
+  await p.evaluate(() => document.querySelector('[data-undo]').click());
+  await p.waitForTimeout(80);
+  check('  and undo with the pointer on a score you added', await text(p, '.bp-grade b'), '89.2%');
+  await p.context().close();
+}
+
+// ---------- classes that are a little unusual ----------
+{
+  const day = 864e5,
+    w = (id, s, p, ago) => ({ id, t: `Work ${id}`, s, p, at: Date.now() - ago * day }),
+    c = (id, n, a, pct = null) => ({ id, n, per: '1', pct, cats: [{ n: 'All work', w: 100, a }] });
+  api.answer = sample();
+  api.answer.classes = [
+    c('1', 'Normal', [w('a', 8, 10, 20), w('b', 9, 10, 3)]),
+    c('2', 'Starts with a zero', [w('c', 0, 10, 20), w('d', 9, 10, 3)]),
+    c('3', 'Only zeros', [w('e', 0, 10, 20), w('f', 0, 10, 3)]),
+    c('4', 'Over 100', [w('g', 12, 10, 20), w('h', 11, 10, 3)]),
+    c('5', 'Nothing yet', []),
+    c('6', 'Only extra credit', [w('i', 5, 0, 3)]),
+  ];
+  const p = await open('/#pass=p&class=1', quick);
+  await drawn(p);
+  const seen = [];
+  for (const id of ['2', '3', '4', '5', '6', '1']) {
+    await p.evaluate(x => document.querySelector(`#bp-nav [data-class="${x}"]`).click(), id);
+    await p.waitForTimeout(80);
+    seen.push(
+      await p.evaluate(() => {
+        const box = document.querySelector('#bp-far').getBoundingClientRect(),
+          line = document.querySelector('#bp-far path[stroke-width]')?.getBoundingClientRect();
+        return [document.querySelector('.bp-grade b')?.textContent ?? '', document.querySelector('#bp-far-say').textContent, !line || line.top >= box.top - 1, document.querySelectorAll('.bp-row').length];
+      }),
+    );
+  }
+  check('a first score of 0, only zeros, over 100%, nothing yet, only extra credit', seen, [
+    ['45.0%', 'Your real grade went between 0.0% and 45.0%.', true, 2],
+    ['0.0%', 'Your real grade hasn’t moved.', true, 2],
+    ['115.0%', 'Your real grade went between 115.0% and 120.0%.', true, 2],
+    ['No grade', 'Nothing graded yet.', true, 0],
+    ['No grade', 'Nothing graded yet.', true, 1],
+    ['85.0%', 'Your real grade went between 80.0% and 85.0%.', true, 2],
+  ]);
+  await p.context().close();
+  api.answer = sample();
+}
+
+// ---------- extra credit: out of 0 ----------
+{
+  api.answer = sample();
+  api.answer.classes[0].cats[2].a.push({ id: '7999', t: 'Bonus: Math Night', s: 3, p: 0, at: Date.now() - 864e5 });
+  const p = await algebra();
+  const grade = async () => parseFloat(await text(p, '.bp-grade b')),
+    before = await grade();
+  check('the teacher’s extra credit is in the list', await p.evaluate(() => [...document.querySelectorAll('.bp-row')].filter(e => /Bonus/.test(e.textContent)).map(e => /extra credit/.test(e.textContent) && /of 0/.test(e.textContent))), [true]);
+  await p.locator('#bp-list [data-more="1"]').click();
+  await p.waitForSelector('#bp-of');
+  await p.fill('#bp-of', '0');
+  check('out of 0 is taken, and an empty one does nothing', [await p.inputValue('#bp-of'), await grade()], ['0', before]);
+  await p.fill('#bp-score', '5');
+  await p.waitForTimeout(80);
+  check('5 extra points raise the grade', (await grade()) > before);
+  check('  and it says so', [await text(p, '.bp-what span'), await text(p, '.bp-fx span')], ['Homework, you added this', 'on your grade']);
+  await p.fill('#bp-of', '');
+  await p.waitForTimeout(50);
+  check('emptying the box on the way to another number changes nothing', (await grade()) > before);
+  await p.fill('#bp-of', '20');
+  await p.waitForTimeout(80);
+  check('5 of 20 instead: a low score again', (await grade()) < before);
+  await p.context().close();
+  api.answer = sample();
+}
+
 {
   const p = await open('/#pass=p', quick);
   await drawn(p);

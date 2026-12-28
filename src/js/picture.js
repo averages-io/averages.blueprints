@@ -80,7 +80,7 @@ function classPicture(c) {
         more = n === 7 && list.length > 8;
       if (more) return void write(p, `and ${list.length - 7} more`, x, y, { size: 16, color: SOFT });
       write(p, a.t, x, y, { size: 16, weight: 650, width: 330 });
-      const v = a.v == null ? (a.s == null ? 'not taken yet' : '?') : `${plain(a.v)} of ${plain(a.p)}`;
+      const v = a.v == null ? (a.s == null ? 'not taken yet' : '?') : inPoints(a);
       write(p, a.out ? 'left out' : a.s == null ? v : `${plain(a.s)} ${ARROW} ${v}`, x + 540, y, { size: 16, weight: 650, color: BLUE, align: 'right' });
     });
   }

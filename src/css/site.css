@@ -945,8 +945,16 @@ button.bp-rung.no:hover,
 .bp-why li b {
   white-space: nowrap;
 }
+/* the name of a category can be long */
 .bp-why .bp-btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
   margin-top: 10px;
+  padding-block: 8px;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: left;
 }
 .bp-why p + p {
   margin-top: 6px;
