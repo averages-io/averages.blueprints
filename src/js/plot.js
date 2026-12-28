@@ -2,7 +2,8 @@
    Every score is a column: as wide as it counts, as tall as it is. A category is a block of columns, as wide as its
    weight, oldest score on the left, what's still coming on the right. The black line is the class grade.
    From 50 to 100 each step of the scale is 10%. Everything under 50 shares one step (the axis shows a break), so the
-   part where grades really happen gets the room.
+   part where grades really happen gets the room. What's over 100% (extra credit) is a striped cap on top of the column:
+   the more of it the taller, but it never gets taller than the room above the line.
 
    How it moves: columns are never placed one by one. Only their widths change, and each one starts where the one
    before it ends, so a block is one solid shape in every frame and every line on it stays level or upright. Everything
@@ -16,7 +17,8 @@ const DEEP = '#002d82';
 const TINT = '#cfdcf6';
 const TINT2 = '#a9c1ef';
 const RED = '#b8322a';
-const FULL = 1.05; // extra credit may stick out this far over 100%
+/** A score with more points than full marks, now or really. */
+const isOver = a => !a.out && Math.max(a.v ?? 0, a.s ?? 0) > a.p;
 
 let grown = 1; // how much bigger than normal the page is drawn on a big window (site.js)
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,12 +72,15 @@ class Plot {
     this.d = bw / W;
     this.small = !this.mini && W < 560;
     const side = innerWidth <= 600 ? 16 : 24; // in line with the words above it
-    const [left, right, top, bottom] = this.mini ? [side, side, 8, 26] : this.small ? [44, 62, 30, 20] : [62, 112, 32, 26];
+    // the small graphs stand next to each other, so if one of them needs room above 100% they all get it
+    const above = this.mini && CLASSES.some(c => itemsOf(c).some(isOver)) ? 17 : 8;
+    const [left, right, top, bottom] = this.mini ? [side, side, above, 26] : this.small ? [44, 62, 30, 20] : [62, 112, 32, 26];
     this.x0 = this.snap(left);
     this.x1 = this.snap(W - right);
     this.cell = this.snap((H - top - bottom) / 6);
     this.top = this.snap(top);
     this.base = this.top + this.cell * 6;
+    this.cap = top - (this.mini ? 3 : 6); // the most that extra credit can stick out
     this.gap = this.snap(this.mini ? 8 : this.small ? 9 : 20);
     this.stroke = this.px(this.mini ? 1.8 : this.small ? 2.2 : 2.7);
     return true;
@@ -89,14 +94,20 @@ class Plot {
   }
   /** Height on the page for a share of full marks (1 = 100%), and back. */
   y(p) {
+    if (p > 1) {
+      const more = (p - 1) * 10 * this.cell; // how far it would stick out on the same scale
+      return this.top - (this.cap * more) / (more + this.cap);
+    }
     return p >= 0.5 ? this.top + (1 - p) * 10 * this.cell : this.base - (p / 0.5) * this.cell;
   }
   share(y) {
+    const more = Math.min(this.top - y, this.cap * 0.99);
+    if (more > 0) return 1 + (this.cap * more) / (this.cap - more) / this.cell / 10;
     const bend = this.base - this.cell;
     return y <= bend ? 1 - (y - this.top) / this.cell / 10 : ((this.base - y) / this.cell) * 0.5;
   }
   at100(share) {
-    return this.snap(this.y(clamp(share, 0, FULL)));
+    return this.snap(this.y(Math.max(share, 0)));
   }
 
   /** Works out where everything belongs for the class as it is now, and lists what has to move to get there.
@@ -225,9 +236,13 @@ class Plot {
     const [size, face] = w >= 44 ? [clamp(w * 0.4, 17, this.small ? 16 : 21), 'expanded'] : w >= 30 ? [15, 'normal'] : [13, 'condensed'];
     const none = { tz: size, ty: Math.round(y + size + 8), ta: 0, sa: 0, face };
     if (this.mini || a.none || a.out || w < 15) return none;
-    if (empty) return { tz: size, ty: Math.round(this.y(0.75) + size * 0.36), ta: 1, sa: 0, face };
+    if (empty) {
+      const ty = this.y(0.75) + size * 0.36;
+      return { tz: size, ty: Math.round(lineY > ty - size - 2 && lineY < ty + 5 ? lineY + size + 6 : ty), ta: 1, sa: 0, face };
+    }
     const walls = [lineY];
     if (realOf(a) != null && realY - y > 1) walls.push(realY);
+    if (y < this.top - 1) walls.push(this.top);
     for (const sub of w >= 44 ? [1, 0] : [0]) {
       const below = sub ? 20 : 4;
       let ty = y + size + 8;
@@ -471,6 +486,7 @@ class Plot {
     paint(DEEP, mineLit);
     for (const [n, q] of cols.entries()) {
       if (realOf(q.a) != null && q.y - q.real > 0.8) this.lost(q);
+      if (this.top - q.y > 0.5) this.extra(q);
       if (q.w > 3) this.faded(q.empty, () => this.slot(q, lit(q), cols[n - 1]));
       if (q.w > 2) this.faded(q.out, () => this.leftOut(q, lit(q)));
       if (q.a.none)
@@ -506,6 +522,35 @@ class Plot {
 
     const picked = cols.find(q => q.a === this.sel || q.a === this.hot);
     if (picked && !picked.a.out && !this.mini) this.handle(picked);
+  }
+  /** What's over 100%: striped, with the 100% line under it. The other way than the red stripes, so they can't be mixed up. */
+  extra(q) {
+    const { g, top } = this,
+      x = q.x + q.w,
+      gap = this.mini ? 4 : 6;
+    // white on what's yours, blue on what's real
+    const yours = realOf(q.a) == null || q.y < q.real - 0.3,
+      edge = !yours ? q.y : realOf(q.a) == null ? top : Math.min(q.real, top);
+    for (const [from, to, color] of [
+      [q.y, edge, 'rgba(255,255,255,.6)'],
+      [edge, top, 'rgba(0,65,186,.6)'],
+    ]) {
+      if (to - from < 0.3) continue;
+      g.save();
+      g.beginPath();
+      g.rect(q.x, from, q.w, to - from);
+      g.clip();
+      g.beginPath();
+      for (let s = Math.floor((q.x - top) / gap) * gap; s < x - q.y + gap; s += gap) {
+        g.moveTo(s + q.y, q.y);
+        g.lineTo(s + top, top);
+      }
+      g.strokeStyle = color;
+      g.lineWidth = 1;
+      g.stroke();
+      g.restore();
+    }
+    this.level(q.x, top, x, edge === top ? '#fff' : BLUE, this.mini ? 1 : 1.4);
   }
   /** Points you gave up: struck out in red. */
   lost(q) {
@@ -654,7 +699,31 @@ class Plot {
     g.lineWidth = 1.5;
     g.stroke();
   }
+  /** "+2" on what's over 100%, when there's room for it. */
+  more(q, line) {
+    const { g, top } = this,
+      a = q.a,
+      tall = top - q.y;
+    if (a.v == null || !(a.v > a.p) || !(q.ta > 0.01) || tall < 15) return;
+    const text = `+${plain(+(a.v - a.p).toFixed(2))}`,
+      yours = realOf(a) == null || (q.y < q.real - 0.3 && q.real > top - tall / 2),
+      lit = this.hot === a || this.sel === a;
+    this.type(12.5, 800, 'normal');
+    const w = g.measureText(text).width + 6,
+      mid = q.x + q.w / 2,
+      y = top - (tall - line) / 2 + 4.5;
+    // not when the grade line goes through it
+    if (w > q.w - 2 * line - 2 || (this.graded && this.line.y > y - 13 && this.line.y < y + 4)) return;
+    this.faded(q.ta, () => {
+      g.fillStyle = yours ? (lit ? DEEP : BLUE) : lit ? TINT2 : TINT;
+      g.fillRect(mid - w / 2, y - 11, w, 13);
+      g.fillStyle = yours ? '#fff' : DEEP;
+      g.textAlign = 'center';
+      g.fillText(text, mid, y);
+    });
+  }
   number(q, line) {
+    this.more(q, line);
     const room = q.w - 2 * line - 1;
     if (!(q.ta > 0.01) || q.w < 9) return;
     const y = q.inside ? Math.max(q.ty, q.y + q.tz + 8) : q.ty;
@@ -725,7 +794,7 @@ class Plot {
       const h = small ? 22 : 30,
         top = L.y - h * (1 - L.under),
         room = L.real < top - 3 || L.real - 17 > top + 2 * h;
-      if (small || !room) return;
+      if (small || !room || L.real < 17) return;
       this.type(13, 500, 'normal');
       g.fillStyle = SOFT;
       g.textAlign = 'right';

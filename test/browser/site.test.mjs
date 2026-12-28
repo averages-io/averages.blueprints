@@ -72,6 +72,49 @@ for (const back of ['//evil.example', 'https://evil.example', '/\\evil.example',
   await p.context().close();
 }
 {
+  // extra credit: the oldest test is 60 of 50
+  const usual = api.answer,
+    extra = sample();
+  Object.assign(
+    extra.classes[0].cats[0].a.find(a => a.s === 46),
+    { s: 60, p: 50 },
+  );
+  api.answer = extra;
+  const p = await algebra(),
+    at = await box(p),
+    x = at.x + 100,
+    low = at.y + at.height - 60;
+  const score = () => p.inputValue('#bp-score');
+  const pull = async by => {
+    await p.mouse.move(x, low);
+    await p.mouse.down();
+    await p.mouse.move(x, low + by, { steps: 8 });
+    await p.mouse.up();
+  };
+  check('the colors say what the stripes are', /Extra credit/.test(await text(p, '.bp-key')));
+  // the top edge of the column is drawn, not cut off by the edge of the graph
+  const blue = await p.evaluate(() => {
+    const c = document.querySelector('#bp-graph canvas'),
+      d = c.width / c.clientWidth,
+      px = c.getContext('2d').getImageData(Math.round(100 * d), 0, 1, Math.round(40 * d)).data;
+    for (let y = 0; y < px.length / 4; y++) if (px[y * 4 + 3] > 200 && px[y * 4 + 2] > 150 && px[y * 4] < 60) return y / d;
+    return -1;
+  });
+  check('its top is on the graph', blue > 3 && blue < 20);
+  await p.mouse.click(x, low);
+  check('picked', await score(), '60');
+  await pull(5);
+  check('pulled a little: not straight to full marks', +(await score()) > 50);
+  await pull(200);
+  check('pulled down', +(await score()) < 50);
+  await pull(-600);
+  check('and back up to the 60 you have, not past it', await score(), '60');
+  const ruler = await p.evaluate(() => [...document.querySelectorAll('.bp-ruler.over')].map(r => r.max));
+  check('its slider goes to 60', ruler, ['60']);
+  await p.context().close();
+  api.answer = usual;
+}
+{
   const p = await open('/', quick);
   await p.waitForURL(/3000/);
   check('without a pass: to Averages.io for one', p.url(), 'http://localhost:3000/auth/blueprints');

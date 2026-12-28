@@ -496,7 +496,13 @@
   background: var(--cell);
   container-type: inline-size;
 }
+@container (max-width: 1130px) {
+  .bp-key.four .q {
+    display: none;
+  }
+}
 @container (max-width: 960px) {
+  .bp-key.four .x,
   .bp-key .q {
     display: none;
   }
@@ -543,6 +549,9 @@
 }
 .bp-key .m::before {
   background: var(--blue);
+}
+.bp-key .e::before {
+  background: repeating-linear-gradient(45deg, #0041ba99 0 1px, var(--tint) 1px 4px);
 }
 .bp-key .x::before {
   border: 1.5px dashed var(--red);
@@ -1180,6 +1189,13 @@ button.bp-rung.no:hover,
     linear-gradient(90deg, #12121280 1px, transparent 1px) 0 calc(50% + 10px) / calc((100% - 1px) / 10) 7px repeat-x, linear-gradient(#12121280, #12121280) 0 calc(50% + 6.5px) / 100% 1px no-repeat;
   cursor: ew-resize;
   touch-action: pan-y;
+}
+/* more points than full marks: a line where 100% is, stripes past it, and ten steps up to it */
+.bp-ruler.over {
+  background: linear-gradient(var(--ink), var(--ink)) var(--was) 50% / 2px 20px no-repeat, linear-gradient(var(--blue), var(--blue)) var(--full) 50% / 2px 20px no-repeat,
+    linear-gradient(90deg, var(--fill, var(--tint2)) var(--of), transparent var(--of)) 0 50% / var(--at) 12px no-repeat,
+    repeating-linear-gradient(45deg, var(--blue) 0 1px, var(--tint) 1px 4px) 0 50% / var(--at) 12px no-repeat,
+    linear-gradient(90deg, #12121280 1px, transparent 1px) 0 calc(50% + 10px) / calc((100% - 1px) * var(--k) / 10) 7px repeat-x, linear-gradient(#12121280, #12121280) 0 calc(50% + 6.5px) / 100% 1px no-repeat;
 }
 .bp-ruler::-webkit-slider-thumb {
   -webkit-appearance: none;

@@ -399,7 +399,7 @@ function pickFrom(id) {
 }
 function grab(e, a) {
   if (a.out) return;
-  drag = { a, from: e.clientY / grown, top: a.v == null ? null : plot.y(clamp(a.v / a.p, 0, 1)), moved: false, before: snapshot() };
+  drag = { a, from: e.clientY / grown, top: a.v == null ? null : plot.y(a.v / a.p), most: Math.max(a.p, a.v ?? 0, a.s ?? 0), moved: false, before: snapshot() };
   e.currentTarget.setPointerCapture(e.pointerId);
 }
 function pull(e) {
@@ -416,7 +416,8 @@ function pull(e) {
   }
   const y = drag.top == null ? spotOn(plot.canvas, e)[1] : drag.top + e.clientY / grown - drag.from,
     by = stepOf(a);
-  const v = clamp(Math.round((clamp(plot.share(y), 0, 1) * a.p) / by) * by, 0, a.p);
+  // extra credit you already have can be pulled back up to, but not past
+  const v = clamp(Math.round((Math.max(plot.share(y), 0) * a.p) / by) * by, 0, drag.most);
   if (v === a.v) return;
   a.v = v;
   a.goal = a.open = false;
@@ -573,7 +574,7 @@ function setScore(a, v, live = false) {
 function stepBy(n) {
   const a = ui.sel;
   if (a.out) return;
-  setScore(a, clamp((a.v ?? Math.round(a.p * 0.8)) + n, 0, Math.max(a.p, a.v ?? 0)));
+  setScore(a, clamp((a.v ?? Math.round(a.p * 0.8)) + n, 0, Math.max(a.p, a.v ?? 0, a.s ?? 0)));
 }
 /** "45", "45/50" or "90%". undefined: not a score. null: empty. */
 function readScore(text, p) {
@@ -589,10 +590,12 @@ function drawDock() {
     a = ui.sel;
   dock.classList.toggle('on', !!a);
   if (!a) {
-    if (dock.dataset.for === '-' + touch) return;
-    dock.dataset.for = '-' + touch;
+    const over = itemsOf(ui.c).some(isOver),
+      kind = `-${touch}${over}`;
+    if (dock.dataset.for === kind) return;
+    dock.dataset.for = kind;
     dock.filled = null; // so picking the same score again fills it in again
-    dock.innerHTML = `<p class="bp-hint">${icon('pull')}${touch ? 'Tap a column to change its score.' : 'Pull a column, click it to type, or Shift+click to make it a ?.'}</p><ul class="bp-key" aria-label="Colors"><li>Real</li><li class="m">What if</li><li class="x">Points you gave up</li><li class="q">Not graded yet</li></ul>`;
+    dock.innerHTML = `<p class="bp-hint">${icon('pull')}${touch ? 'Tap a column to change its score.' : 'Pull a column, click it to type, or Shift+click to make it a ?.'}</p><ul class="bp-key${over ? ' four' : ''}" aria-label="Colors"><li>Real</li><li class="m">What if</li>${over ? '<li class="e">Extra credit</li>' : ''}<li class="x">Points you gave up</li><li class="q">Not graded yet</li></ul>`;
     return;
   }
   const k = catOf(ui.c, a),
@@ -806,15 +809,16 @@ function drawList() {
 function row(a) {
   const by = effectOf(ui.c, a),
     r = by ?? 0,
-    top = Math.max(a.p, a.v ?? 0),
+    top = Math.max(a.p, a.v ?? 0, a.s ?? 0),
+    over = a.v > a.p,
     at = a.v == null ? 0 : (a.v / top) * 100;
-  const css = `--at:calc(6px + (100% - 12px) * ${at / 100});${a.s != null && a.v !== a.s ? `--was:calc(5px + (100% - 12px) * ${a.s / top});` : ''}${a.out ? '' : realOf(a) == null || a.v > a.s ? '--fill:#0041ba' : a.v < a.s ? '--fill:#e3b5b0' : ''}`;
+  const css = `${top > a.p ? `--k:${a.p / top};--full:calc(5px + (100% - 12px) * ${a.p / top});--of:${over ? (a.p / a.v) * 100 : 100}%;` : ''}--at:calc(6px + (100% - 12px) * ${at / 100});${a.s != null && a.v !== a.s ? `--was:calc(5px + (100% - 12px) * ${a.s / top});` : ''}${a.out ? '' : realOf(a) == null || a.v > a.s ? '--fill:#0041ba' : a.v < a.s ? '--fill:#e3b5b0' : ''}`;
   const act = a.mine
     ? `<button data-out="${a.id}" data-key="o${a.id}" title="Take it out" aria-label="Take out ${esc(a.t)}">${icon('x')}</button>`
     : `${changed(a) ? `<button data-back="${a.id}" data-key="b${a.id}" title="Back to the real score" aria-label="Back to the real score, ${esc(a.t)}">${icon('undo')}</button>` : ''}<button data-out="${a.id}" data-key="o${a.id}" aria-pressed="${a.out}" title="${a.out ? 'Count it again' : 'Leave it out'}" aria-label="${a.out ? 'Count it again' : 'Leave it out'}, ${esc(a.t)}">${icon(a.out ? 'eyeoff' : 'eye')}</button>`;
   return `<div class="bp-row${a.out ? ' out' : ''}${r > 0 ? ' up' : r < 0 ? ' down' : ''}${a === ui.sel ? ' on' : ''}" data-id="${a.id}">
     <div class="nm"><b>${esc(a.t)}</b><span>${a.out ? 'Left out' : whenOf(a)}</span></div>
-    <input class="bp-ruler${a.v == null ? ' empty' : ''}" type="range" min="0" max="${top}" step="${stepOf(a)}" value="${a.v ?? 0}" style="${css}" data-slide="${a.id}" data-key="r${a.id}" aria-label="${esc(a.t)}" aria-valuetext="${a.v == null ? 'empty' : `${plain(a.v)} of ${plain(a.p)}`}" ${a.out ? 'disabled' : ''}>
+    <input class="bp-ruler${a.v == null ? ' empty' : ''}${top > a.p ? ' over' : ''}" type="range" min="0" max="${top}" step="${stepOf(a)}" value="${a.v ?? 0}" style="${css}" data-slide="${a.id}" data-key="r${a.id}" aria-label="${esc(a.t)}" aria-valuetext="${a.v == null ? 'empty' : `${plain(a.v)} of ${plain(a.p)}`}" ${a.out ? 'disabled' : ''}>
     <div class="sc"><input data-type="${a.id}" data-key="t${a.id}" value="${a.v == null ? '' : plain(a.v)}" placeholder="?" inputmode="decimal" autocomplete="off" aria-label="Score for ${esc(a.t)}" ${a.out ? 'disabled' : ''}>of ${plain(a.p)}</div>
     <div class="fx">${by == null ? '' : signed(r)}</div>
     <div class="ac">${act}</div>

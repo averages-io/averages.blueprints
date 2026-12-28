@@ -248,5 +248,24 @@ check('the least you’d need, every time', tried > 500);
   check('something unreadable: starts fresh', fifth.snapshot() === fifth.empty());
 }
 
+{
+  // the scale of the graph, over 100% too (js/plot.js)
+  const Plot = new Function('CLASSES', 'itemsOf', 'innerWidth', `${readFileSync(new URL('../src/js/plot.js', import.meta.url), 'utf8')}; return Plot;`)([], () => [], 1366);
+  for (const [W, H, mini] of [
+    [960, 440, false],
+    [2200, 700, false],
+    [390, 300, false],
+    [420, 170, true],
+  ]) {
+    const plot = new Plot({ getContext: () => ({}) }, { mini }),
+      shares = [0, 0.3, 0.5, 0.75, 1, 1.02, 1.05, 1.2, 1.5, 3];
+    plot.size(W, H, W, H, 1);
+    const heights = shares.map(p => plot.y(p));
+    check(`${W} wide: a better score is always higher`, heights.every((y, n) => !n || y < heights[n - 1]));
+    check(`${W} wide: nothing leaves the graph`, plot.y(50) > 2);
+    check(`${W} wide: where you pull to is the score you get`, shares.slice(0, -1).every(p => near(plot.share(plot.y(p)), p)));
+  }
+}
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
