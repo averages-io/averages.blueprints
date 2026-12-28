@@ -1,0 +1,17 @@
+# packages and what the build makes
+node_modules/
+dist/
+.wrangler/
+
+# secrets: this site has none, so none should ever be here
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+
+# what computers leave behind
+.DS_Store
+Thumbs.db
+*.log
