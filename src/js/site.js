@@ -1071,12 +1071,11 @@ const middleOf = a => {
   return q ? [q.x + q.w / 2, plot.base - 2] : [-1, -1];
 };
 
-/* ---------- the foot of every page: the logo with the points it's drawn from, and the name on the same lines ---------- */
+/* ---------- the foot of every page: the legal pages, the logo with the points it's drawn from, and the name on the same lines ---------- */
 function foot() {
   const line = d => `<path d="${d}" stroke="#121212" stroke-opacity=".32" vector-effect="non-scaling-stroke"/>`;
   // in a new tab, so nobody loses their place
   const link = (page, name) => `<a href="https://averages.io/${page}" target="_blank" rel="noopener">${name}</a>`;
-  return `<footer class="bp-foot"><p>Nothing here changes a real grade or goes to Schoology. It’s all worked out from your scores on Averages.io.</p>
-    <nav aria-label="Legal">${link('privacy-policy', 'Privacy')}${link('terms', 'Terms')}${link('your-data', 'Your data')}</nav>
+  return `<footer class="bp-foot"><nav aria-label="Legal">${link('privacy-policy', 'Privacy')}${link('terms', 'Terms')}${link('your-data', 'Your data')}</nav>
     <svg viewBox="0 0 1440 326" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${line('M-900 20.5H4000M-900 277H4000M24 -100V500M280.5 -100V500')}<g transform="translate(24 20.500) scale(.565)">${LOGO_DRAWN}</g><text x="322" y="276">blueprints</text></svg></footer>`;
 }
