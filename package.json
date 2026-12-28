@@ -1,0 +1,20 @@
+{
+  "name": "averages-blueprints",
+  "version": "0.1.0",
+  "description": "Blueprints: a what-if grade planner for Averages.io",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node test/grades.test.mjs",
+    "test:browser": "node test/browser/site.test.mjs",
+    "lint": "npx --yes @biomejs/biome@2.6.11 lint .",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.153.0"
+  }
+}

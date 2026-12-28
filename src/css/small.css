@@ -1,0 +1,454 @@
+/* ---------- narrower screens ---------- */
+@media (max-width: 1100px) {
+  /* Reach a grade moves in between the graph and the rest */
+  .bp-sheet {
+    display: block;
+  }
+  .bp-side {
+    border-left: 0;
+    border-bottom: 1px solid var(--ink);
+  }
+  .bp-stick {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto auto 1fr auto auto;
+    column-gap: 40px;
+    padding: 22px 24px 26px;
+  }
+  .bp-stick > h3,
+  .bp-stick > .bp-more {
+    grid-column: 1;
+  }
+  .bp-stick > h2 {
+    grid-column: 1;
+  }
+  .bp-stick > .bp-ask {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin-top: 0;
+  }
+  .bp-stick > .bp-ladder {
+    grid-column: 2;
+    grid-row: 2 / 4;
+  }
+  .bp-stick > #bp-low,
+  .bp-stick > .bp-tail {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .bp-graph {
+    height: clamp(270px, calc((100vh - var(--bar)) / var(--z) - 352px), 440px);
+  }
+}
+@media (max-width: 1240px) {
+  .bp-nav > * {
+    gap: 12px;
+    padding: 0 14px;
+  }
+  .bp-key .x,
+  .bp-do [data-back] {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 900px) {
+  .bp-classes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-class:nth-child(n) {
+    border-right: 1px solid var(--ink);
+  }
+  .bp-class:nth-child(2n) {
+    border-right: 0;
+  }
+  .bp-key {
+    display: none;
+  }
+  .bp-row {
+    grid-template-columns: minmax(0, 1fr) minmax(110px, 0.8fr) 122px 52px 88px;
+    gap: 12px;
+  }
+}
+/* the score you picked, in two rows */
+@container (max-width: 940px) {
+  .bp-ed {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    grid-template-rows: 62px 54px;
+    height: auto;
+  }
+  .bp-ed .bp-two-b {
+    grid-row: 1;
+  }
+  .bp-ed .bp-what {
+    grid-column: 2 / 5;
+  }
+  .bp-ed .bp-x {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .bp-ed .bp-num {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    padding-left: 24px;
+  }
+  .bp-ed .bp-fx {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .bp-ed .bp-do {
+    grid-column: 4 / 6;
+    grid-row: 2;
+    padding-right: 24px;
+  }
+  .bp-ed > :nth-child(n + 3):not(.bp-x) {
+    height: 42px;
+  }
+}
+@container (max-width: 700px) {
+  .bp-ed {
+    grid-template-rows: 62px 54px 54px;
+  }
+  .bp-ed .bp-fx {
+    grid-column: 3 / 6;
+    padding-right: 24px;
+    text-align: right;
+  }
+  .bp-ed .bp-do {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    padding: 0 24px;
+  }
+}
+@media (max-width: 760px) {
+  .bp-top {
+    height: 50px;
+  }
+  .bp-top button {
+    padding: 0 13px;
+  }
+  .bp-top .bp-logo {
+    padding: 0 10px 0 16px;
+    gap: 10px;
+    font-size: 18px;
+  }
+  .bp-top .bp-logo svg {
+    width: 26px;
+    height: 26px;
+  }
+  .bp-top .bp-sq,
+  .bp-top [data-picture] {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .bp-top [data-picture] span {
+    display: none;
+  }
+  .bp-class canvas {
+    height: 150px;
+  }
+}
+@media (max-width: 600px) {
+  .bp {
+    font-size: 15px;
+  }
+  .bp-top .bp-logo span,
+  .bp-top .bp-back span {
+    display: none;
+  }
+  .bp-nav {
+    height: 46px;
+  }
+  .bp-nav > :first-child {
+    padding-left: 16px;
+  }
+  .bp-head {
+    gap: 12px;
+    padding: 16px 16px 10px;
+  }
+  .bp-head h1 {
+    font-size: clamp(25px, calc(7.4vw / var(--z)), 34px);
+  }
+  .bp-head p {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .bp-grade {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 9px;
+  }
+  .bp-grade strong {
+    font-size: 58px;
+  }
+  .bp-grade b {
+    font-size: 17px;
+  }
+  .bp-grade span {
+    display: block;
+    font-size: 13px;
+  }
+  .bp-graph {
+    height: 300px;
+  }
+  /* the categories turn into a list you can tap */
+  .bp-cats.list {
+    height: auto;
+    border-top: 1px solid var(--hair);
+  }
+  .bp-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-two > * {
+    padding: 20px 16px;
+  }
+  .bp-two > * + * {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .bp-stick {
+    display: block;
+    padding: 20px 16px 22px;
+  }
+  .bp-stick > .bp-ask {
+    margin-top: 16px;
+  }
+  .bp-more li {
+    min-height: 54px;
+  }
+  .bp-count button {
+    width: 44px;
+    height: 42px;
+  }
+  .bp-rung {
+    height: 46px;
+  }
+  .bp-find {
+    flex-wrap: wrap;
+    padding: 22px 16px 2px;
+  }
+  .bp-find label {
+    width: 100%;
+  }
+  .bp-group {
+    padding: 18px 16px 6px;
+  }
+  .bp-group header {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .bp-group header h2 {
+    flex: 1 1 60%;
+  }
+  .bp-group header span {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .bp-group header button {
+    min-height: 32px;
+  }
+  .bp-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 12px;
+    padding: 10px 0 8px;
+  }
+  .bp-row .nm {
+    grid-column: 1;
+  }
+  .bp-row .fx {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .bp-row .ac {
+    grid-column: 3;
+    grid-row: 1;
+    margin-right: -10px;
+  }
+  .bp-row .bp-ruler {
+    grid-column: 1;
+    grid-row: 2;
+    height: 44px;
+  }
+  .bp-row .sc {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+  .bp-row .sc input {
+    height: 44px;
+  }
+  .bp-classes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-class:nth-child(n) {
+    border-right: 0;
+  }
+  .bp-class .a {
+    padding: 0 16px;
+  }
+  .bp-class.how {
+    padding: 16px;
+  }
+  .bp-foot p {
+    padding: 22px 16px 6px;
+  }
+  .bp-foot {
+    padding-bottom: 20px;
+  }
+  /* the score you picked comes up from the bottom, within reach of a thumb */
+  .bp-dock {
+    min-height: 54px;
+  }
+  .bp-hint {
+    padding: 0 16px;
+  }
+  .bp-dock.on {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    border-bottom: 0;
+    box-shadow: 0 -10px 34px rgba(18, 18, 18, 0.18);
+  }
+  .bp-ed {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 58px 60px 54px;
+  }
+  .bp-ed .bp-what {
+    grid-column: 2;
+    padding: 0 12px;
+  }
+  .bp-ed .bp-x {
+    grid-column: 3;
+    justify-self: end;
+    width: 56px;
+  }
+  .bp-ed .bp-num {
+    grid-column: 1 / 3;
+    padding-left: 16px;
+  }
+  .bp-ed .bp-num button {
+    width: 50px;
+    height: 48px;
+  }
+  .bp-ed .bp-num > input {
+    height: 48px;
+    width: 70px;
+  }
+  .bp-ed .bp-fx {
+    grid-column: 3;
+    min-width: 0;
+    padding: 0 16px 0 0;
+    text-align: right;
+  }
+  .bp-ed .bp-do {
+    grid-column: 1 / 4;
+    grid-row: 3;
+    padding: 0 16px;
+  }
+  .bp-ed .bp-do .bp-btn {
+    flex: 1;
+    height: 42px;
+  }
+}
+/* the names under the graph, when they don't fit next to each other */
+.bp-cats.list {
+  height: auto;
+}
+.bp-cats.list .bp-cat {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100% !important;
+  padding: 9px 24px;
+  border-top: 1px solid var(--hair);
+  transform: none !important;
+  visibility: visible !important;
+}
+.bp-cats.list .bp-cat:first-child {
+  border-top: 0;
+}
+.bp-cats.list .bp-cat b {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+}
+.bp-cats.list .bp-cat span:last-child {
+  text-align: right;
+}
+.bp-cats.list .bp-all {
+  position: static;
+  justify-content: center;
+  width: calc(100% - 48px);
+  height: 44px;
+  margin: 4px 24px 12px;
+}
+@media (max-width: 600px) {
+  .bp-cats.list .bp-cat {
+    padding: 10px 16px;
+  }
+  .bp-cats.list .bp-all {
+    width: calc(100% - 32px);
+    margin: 4px 16px 12px;
+  }
+}
+
+/* short screens, like a Chromebook with the browser's own bars: everything a bit tighter, so the graph, the names under it
+   and the hint fit without scrolling */
+@media (max-height: 720px) and (min-width: 761px) {
+  .bp-top {
+    height: 48px;
+  }
+  .bp-nav {
+    height: 40px;
+  }
+  .bp-head {
+    padding: 15px 24px 8px;
+  }
+  .bp-head h1 {
+    font-size: clamp(30px, min(3.4vw / var(--z), (100cqw - 300px) / (var(--n, 9) * 0.735)), 44px);
+  }
+  .bp-head p {
+    margin-top: 5px;
+    font-size: 15px;
+  }
+  .bp-grade b {
+    font-size: 22px;
+  }
+  .bp-grade strong {
+    font-size: 78px;
+  }
+  .bp-graph {
+    height: clamp(208px, calc((100vh - var(--bar)) / var(--z) - 306px), 470px);
+  }
+  .bp-cats {
+    height: 68px;
+  }
+  .bp-cats.list {
+    height: auto;
+  }
+  .bp-dock {
+    min-height: 58px;
+  }
+  .bp-stick {
+    padding-top: 15px;
+  }
+  .bp-side h3 {
+    margin-top: 10px;
+  }
+  .bp-more li {
+    min-height: 41px;
+  }
+  .bp-count button {
+    height: 31px;
+  }
+  .bp-rung {
+    height: 36px;
+  }
+  .bp-class {
+    padding-top: 13px;
+  }
+  .bp-class canvas {
+    height: clamp(106px, calc((50vh - var(--bar) / 2) / var(--z) - 160px), 230px);
+    margin-top: 6px;
+  }
+}

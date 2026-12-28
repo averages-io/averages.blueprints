@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprints</title>
+<meta name="description" content="Try out grades before they happen. The what-if side of Averages.io.">
+<meta name="theme-color" content="#ecece6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.averages.io" crossorigin>
+<link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* the folded sheet, before anything else has loaded: the same colors and shapes as in css/fold.css */
+html, body { height: 100%; margin: 0; overflow: hidden; background: #ecece6; }
+[hidden] { display: none !important; }
+#first { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; }
+#first:not(.plain) { background: #ecece6 linear-gradient(#12121213 1px, transparent 1px) -1px -1px / 56px 56px; background-image: linear-gradient(#12121213 1px, transparent 1px), linear-gradient(90deg, #12121213 1px, transparent 1px); }
+#first .packet { position: absolute; inset: 0; margin: auto; }
+#first .packet::before { content: ''; position: absolute; inset: 16px 8px -10px; background: #12121247; filter: blur(12px); }
+#first .packet div { position: absolute; inset: 0; display: grid; place-items: center; background: #0041ba; box-shadow: inset 0 0 0 1px #ffffff3d; }
+#first .packet svg { width: 62%; overflow: visible; }
+#first p { position: absolute; top: calc(50% + 122px); left: 0; right: 0; margin: 0; text-align: center; color: #55554e; font: 500 16px/1.4 Archivo, system-ui, sans-serif; opacity: 0; transition: opacity .3s; }
+#first.slow p { opacity: 1; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+%%ICONS%%
+</svg>
+<div id="first" role="status"><div class="packet" hidden><div><svg viewBox="-8 -8 468 470" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="%%MARK%%"/></svg></div></div><p>Getting your grades</p></div>
+<script>%%FIRST%%</script>
+<link rel="stylesheet" href="%%CSS%%">
+<script src="%%JS%%" defer></script>
+
+%%SITE%%
+<noscript><p style="position:fixed;inset:40% 24px auto;z-index:99;text-align:center;font:500 18px system-ui">Blueprints needs JavaScript to draw your grades.</p></noscript>
+</body>
+</html>

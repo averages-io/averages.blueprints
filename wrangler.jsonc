@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "averages-blueprints",
+  "compatibility_date": "2026-12-01",
+  // Only files, no code of its own. An address that isn't a file (/algebra-2) gets index.html, which knows what to do.
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  // The API only answers this one address, so there's no point in a workers.dev one
+  "routes": [{ "pattern": "blueprints.averages.app", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

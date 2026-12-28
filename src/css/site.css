@@ -1,0 +1,1390 @@
+/* ---------- blueprints ---------- */
+.bp,
+.fold {
+  --z: 1;
+}
+.bp {
+  --ink: #121212;
+  --soft: #55554e;
+  --paper: #ecece6;
+  --cell: #f4f4ef;
+  --blue: #0041ba;
+  --deep: #002d82;
+  --tint: #cfdcf6;
+  --tint2: #a9c1ef;
+  --red: #b8322a;
+  --hair: rgba(18, 18, 18, 0.18);
+  --wide: 125%;
+  color-scheme: light;
+  position: fixed;
+  inset: calc(var(--bar) / var(--z)) 0 0;
+  zoom: var(--z); /* on a big window everything grows together (fitWindow in site.js) */
+  z-index: 60;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 15px/1.45 Archivo, sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: #12121255 transparent;
+}
+:where(.bp) button,
+:where(.bp) input {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+:where(.bp) button {
+  touch-action: manipulation;
+}
+.bp :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+:where(.bp) :is(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.bp) :is(h1, h2, h3) {
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+}
+:where(.bp) h1 {
+  /* as big as fits on one line next to the grade: n letters, each about three quarters as wide as it's tall */
+  font-size: clamp(30px, min(4vw / var(--z), (100cqw - 322px) / (var(--n, 9) * 0.735)), 54px);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.bp-head {
+  position: relative;
+  container-type: inline-size;
+}
+/* drafting paper behind the title. It's gone before the graph starts, so its lines never mix with the graph's */
+.bp-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#1212120f 1px, transparent 1px) 0 -1px / 24px 24px,
+    linear-gradient(90deg, #1212120f 1px, transparent 1px) -1px 0 / 24px 24px;
+}
+.bp-main .bp-head::before {
+  mask-image: linear-gradient(#000 35%, transparent 96%);
+}
+:where(.bp) h2 {
+  font-size: 21px;
+  line-height: 1.15;
+}
+.bp .i {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.bp-say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the top: what this is, what you can do anywhere, and the way back */
+.bp-top {
+  display: flex;
+  height: 54px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper);
+  view-transition-name: bp-top;
+}
+.bp-top button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 17px;
+  border-left: 1px solid var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.bp-top button:hover:not(:disabled) {
+  background: var(--cell);
+}
+.bp-top button:disabled {
+  color: #12121259;
+  cursor: default;
+}
+.bp-top .bp-logo {
+  margin-right: auto;
+  padding: 0 18px 0 22px;
+  gap: 13px;
+  border: 0;
+  font-size: 20px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+}
+.bp-top .bp-logo svg {
+  width: 29px;
+  height: 29px;
+  color: var(--blue);
+}
+.bp-top .bp-logo:hover {
+  background: none;
+  color: var(--blue);
+}
+.bp-top .bp-sq {
+  width: 50px;
+  padding: 0;
+  justify-content: center;
+}
+.bp-top [data-plans] b {
+  display: grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+}
+.bp-top [aria-expanded='true'] {
+  background: var(--cell);
+}
+.bp-top .bp-back {
+  gap: 0;
+  background: var(--blue);
+  color: #fff;
+}
+.bp-top .bp-back:hover:not(:disabled) {
+  background: var(--deep);
+}
+
+/* the black strip: every class, everywhere */
+.bp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  height: 44px;
+  background: var(--ink);
+  color: #fff;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  view-transition-name: bp-nav;
+}
+.bp-nav > * {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 18px;
+  border-right: 1px solid #41413c;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bp-nav > :first-child {
+  flex-grow: 0;
+  padding-left: 22px;
+}
+.bp-nav > :last-child {
+  flex-grow: 0;
+  border-right: 0;
+  padding-right: 22px;
+}
+.bp-nav b {
+  font-weight: 800;
+  font-stretch: var(--wide);
+  text-align: right;
+}
+/* room for a second letter, so nothing shifts while a column is pulled */
+@media (min-width: 1241px) {
+  .bp-nav b {
+    min-width: 58px;
+  }
+  .bp-nav > :last-child b {
+    min-width: 84px;
+  }
+}
+.bp-nav s {
+  margin-right: 8px;
+  color: #b9b9b1;
+  font-weight: 600;
+}
+/* with a lot of classes each grade goes under its name, so the names stay whole */
+@media (min-width: 841px) {
+  .bp-nav.many > * {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 0 12px;
+    font-size: 13.5px;
+    line-height: 17px;
+  }
+  .bp-nav.many > :first-child {
+    padding-left: 22px;
+  }
+  .bp-nav.many > * > b {
+    min-width: 0;
+    font-size: 14px;
+    text-align: left;
+  }
+  .bp-nav.many s {
+    margin-right: 6px;
+  }
+}
+.bp-nav button:hover {
+  background: #2c2c29;
+}
+.bp-nav [aria-current] {
+  background: var(--blue);
+}
+.bp-nav [aria-current] s {
+  color: #cfdcf6;
+}
+.bp-nav :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+/* title and grade, the same on every page */
+.bp-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 24px 12px;
+}
+.bp-head p {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 16px;
+}
+.bp-head p b {
+  color: var(--blue);
+  font-weight: 700;
+}
+.bp-link {
+  padding: 0 1px;
+  color: var(--blue);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.bp-link:hover {
+  color: var(--deep);
+  text-decoration-thickness: 2px;
+}
+.bp-grade {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  text-align: right;
+  white-space: nowrap;
+}
+.bp-grade b,
+.bp-fx b,
+.bp-nav b {
+  font-variant-numeric: tabular-nums; /* so nothing shifts while a number runs */
+}
+.bp-grade b {
+  display: block;
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.01em;
+}
+.bp-grade span {
+  color: var(--soft);
+}
+.bp-grade strong {
+  font-size: clamp(60px, calc(7.2vw / var(--z)), 98px);
+  line-height: 0.76;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.05em;
+}
+.bp-grade.if strong,
+.bp-grade.if b {
+  color: var(--blue);
+}
+
+/* ---------- a class ---------- */
+.bp-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(318px, calc(26vw / var(--z)), 356px);
+  grid-template-rows: auto 1fr;
+}
+.bp-main,
+.bp-rest-of-it {
+  grid-column: 1;
+  min-width: 0;
+}
+/* next to the graph and everything under it */
+.bp-side {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  border-left: 1px solid var(--ink);
+  background: var(--cell);
+}
+.bp-stick {
+  position: sticky;
+  top: 44px;
+  padding: 20px 22px 24px;
+}
+.bp-graph {
+  position: relative;
+  height: clamp(250px, calc((100vh - var(--bar)) / var(--z) - 352px), 470px);
+}
+.bp-graph canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  outline-offset: -3px;
+}
+.bp-graph[data-on='pull'] canvas {
+  cursor: ns-resize;
+}
+.bp-graph[data-on='ask'] canvas {
+  cursor: help;
+}
+.bp-graph[data-on='open'] canvas {
+  cursor: zoom-in;
+}
+.bp-graph[data-on='pick'] canvas {
+  cursor: pointer;
+}
+.bp-grip {
+  position: absolute;
+  touch-action: none;
+}
+.bp-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  max-width: 270px;
+  padding: 7px 11px 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.bp-tip b {
+  display: block;
+  font-weight: 700;
+}
+.bp-tip span {
+  color: #dadad3;
+}
+.bp-cats {
+  position: relative;
+  height: 72px;
+  overflow: hidden;
+}
+/* what happens in one of these never moves the rest of the page, so the browser needn't look */
+.bp-graph,
+.bp-cats,
+.bp-two > *,
+.bp-class {
+  contain: layout;
+}
+.bp-cat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  padding: 0;
+  text-align: left;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.bp-cat b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 17px;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+.bp-cat b i {
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+/* a narrow block: the name gets narrower letters */
+.bp-cat {
+  container-type: inline-size;
+}
+@container (max-width: 172px) {
+  .bp-cat b {
+    font-stretch: 98%;
+  }
+}
+@container (max-width: 142px) {
+  .bp-cat b {
+    gap: 5px;
+    font-size: 16.5px;
+    font-stretch: 78%;
+    letter-spacing: 0;
+  }
+}
+@container (max-width: 126px) {
+  .bp-cat .i {
+    display: none;
+  }
+  .bp-cat span {
+    font-stretch: 86%;
+  }
+}
+.bp-cat .i {
+  width: 14px;
+  height: 14px;
+  color: var(--soft);
+}
+.bp-cat span {
+  display: block;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.bp-cat:hover b,
+.bp-cat:hover .i {
+  color: var(--blue);
+}
+.bp-all {
+  position: absolute;
+  right: 24px;
+  top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 15px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 650;
+}
+.bp-all:hover {
+  background: var(--blue);
+}
+
+/* under the graph: what to do, or the score you picked */
+.bp-dock {
+  display: flex;
+  align-items: center;
+  min-height: 66px;
+  border-block: 1px solid var(--ink);
+  background: var(--cell);
+  container-type: inline-size;
+}
+@container (max-width: 960px) {
+  .bp-key .q {
+    display: none;
+  }
+}
+@container (max-width: 830px) {
+  .bp-key .x {
+    display: none;
+  }
+}
+/* a score you picked is always in reach, also when the end of the graph is further down than the screen */
+.bp-dock.on {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+.bp-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.bp-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-left: auto;
+  padding: 10px 24px 10px 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.bp-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bp-key li::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--blue);
+  background: var(--tint);
+}
+.bp-key .m::before {
+  background: var(--blue);
+}
+.bp-key .x::before {
+  border: 1.5px dashed var(--red);
+  background: repeating-linear-gradient(135deg, #b8322a88 0 1px, transparent 1px 4px);
+}
+.bp-key .q::before {
+  border-style: dashed;
+  background: none;
+}
+.bp-ed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+  align-items: center;
+  width: 100%;
+  height: 64px;
+}
+.bp-ed > * {
+  height: 100%;
+}
+.bp-two-b {
+  display: flex;
+  border-right: 1px solid var(--ink);
+}
+.bp-two-b button,
+.bp-x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+.bp-two-b button + button {
+  border-left: 1px solid var(--hair);
+}
+.bp-two-b button:hover:not(:disabled),
+.bp-x:hover {
+  background: var(--paper);
+}
+.bp-two-b button:disabled {
+  color: #12121240;
+  cursor: default;
+}
+.bp-what {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 14px 0 18px;
+  line-height: 1.3;
+}
+.bp-what b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-what span {
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-num {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.bp-num button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--ink);
+  background: #fff;
+}
+.bp-num button:hover {
+  background: var(--tint);
+}
+.bp-num input {
+  width: 66px;
+  height: 42px;
+  border: 1px solid var(--ink);
+  border-inline: 0;
+  background: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  text-align: center;
+}
+.bp-num input::placeholder {
+  color: var(--blue);
+  opacity: 1;
+}
+.bp-num input:focus {
+  position: relative;
+  outline: 3px solid var(--blue);
+  outline-offset: -1px;
+}
+.bp-num label,
+.bp-num > span {
+  margin-left: 11px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.bp-num label input {
+  width: 54px;
+  margin-left: 7px;
+  border: 1px solid var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  font-stretch: 100%;
+}
+.bp-fx {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 112px;
+  padding: 0 8px 0 20px;
+  line-height: 1.25;
+}
+.bp-fx b {
+  font-size: 17px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  color: var(--blue);
+}
+.bp-fx b.down {
+  color: var(--red);
+}
+.bp-fx b.same {
+  color: var(--soft);
+}
+.bp-fx span {
+  color: var(--soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.bp-do {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 8px;
+}
+.bp-btn {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.bp-btn:hover:not(:disabled) {
+  background: var(--ink);
+  color: #fff;
+}
+.bp-btn:disabled {
+  border-color: #12121240;
+  color: #12121270;
+  cursor: default;
+}
+.bp-btn.blue {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+.bp-btn.blue:disabled {
+  border-color: transparent;
+  background: #1212121a;
+  color: var(--soft);
+}
+.bp-btn.blue:hover:not(:disabled) {
+  border-color: var(--deep);
+  background: var(--deep);
+}
+.bp-x {
+  border-left: 1px solid var(--ink);
+}
+
+/* ---------- reach a grade ---------- */
+.bp-side h2 {
+  font-size: 24px;
+}
+.bp-side h3 {
+  margin-top: 16px;
+  font-size: 15px;
+  letter-spacing: -0.005em;
+}
+.bp-more {
+  margin-top: 6px;
+  border-top: 1px solid var(--hair);
+}
+.bp-more li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  border-bottom: 1px solid var(--hair);
+  line-height: 1.25;
+}
+.bp-more span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-more small {
+  display: block;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-count {
+  display: flex;
+  align-items: center;
+}
+.bp-count button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 34px;
+  border: 1px solid var(--ink);
+  background: var(--cell);
+}
+.bp-count button:hover:not(:disabled) {
+  background: var(--ink);
+  color: #fff;
+}
+.bp-count button:disabled {
+  border-color: #12121233;
+  color: #12121240;
+  cursor: default;
+}
+.bp-count .i {
+  width: 16px;
+  height: 16px;
+}
+.bp-count b {
+  width: 34px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  text-align: center;
+}
+.bp-ask {
+  margin-top: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.bp-ask span {
+  color: var(--soft);
+  font-weight: 500;
+}
+.bp-ladder {
+  margin-top: 10px;
+  border-top: 1px solid var(--ink);
+}
+.bp-ladder > li {
+  position: relative;
+  border-bottom: 1px solid var(--hair);
+}
+.bp-ladder > li:last-child {
+  border-bottom-color: var(--ink);
+}
+.bp-rung {
+  position: relative;
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 78px;
+  align-items: center;
+  width: calc(100% + 24px);
+  height: 40px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  text-align: left;
+}
+.bp-rung strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+}
+.bp-rung sup {
+  margin-left: -7px;
+  font-size: 0.86em;
+  line-height: 0;
+  vertical-align: 0;
+  transform: translateY(-0.28em);
+}
+.bp-rung strong em {
+  position: relative;
+  z-index: 1;
+  padding: 1px 5px 2px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 650;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+.bp-rung .bar {
+  height: 14px;
+  border: 1px solid var(--blue);
+}
+.bp-rung .bar i {
+  display: block;
+  height: 100%;
+  background: var(--tint2);
+}
+.bp-rung > b {
+  font-weight: 750;
+  text-align: right;
+  white-space: nowrap;
+}
+button.bp-rung:hover {
+  background: var(--tint);
+}
+button.bp-rung:hover .bar i {
+  background: var(--blue);
+}
+.bp-rung.on,
+button.bp-rung.on:hover {
+  background: var(--blue);
+  color: #fff;
+}
+.bp-rung.on .bar {
+  border-color: #fff;
+}
+.bp-rung.on .bar i,
+button.bp-rung.on:hover .bar i {
+  background: #fff;
+}
+.bp-rung.on strong em {
+  background: #fff;
+  color: var(--blue);
+}
+/* can't be reached any more: lined out */
+.bp-rung.no {
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  color: #62625a;
+}
+.bp-rung.no::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 104px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+}
+.bp-rung.no > b {
+  grid-column: 3;
+  font-weight: 500;
+}
+button.bp-rung.no:hover,
+.bp-rung.no.on {
+  background: #dfdfd8;
+  color: var(--ink);
+}
+.bp-rung.safe > b {
+  grid-column: 2 / -1;
+  color: var(--soft);
+  font-weight: 500;
+}
+#bp-low {
+  margin-top: 12px;
+}
+.bp-tail {
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.bp-why {
+  padding: 10px 0 14px;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.bp-why ul {
+  display: grid;
+  gap: 5px;
+}
+.bp-why li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bp-why li b {
+  white-space: nowrap;
+}
+.bp-why .bp-btn {
+  margin-top: 10px;
+}
+.bp-why p + p {
+  margin-top: 6px;
+  color: var(--soft);
+}
+
+/* ---------- under it ---------- */
+.bp-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--ink);
+}
+.bp-two > * {
+  padding: 22px 24px 24px;
+}
+.bp-two > * + * {
+  border-left: 1px solid var(--ink);
+}
+.bp-two p {
+  margin-top: 5px;
+  color: var(--soft);
+}
+.bp-lost {
+  margin-top: 12px;
+}
+.bp-lost button,
+.bp-lost .rest {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(40px, 1fr) 44px;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 16px);
+  min-height: 36px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  text-align: left;
+}
+.bp-lost button:hover {
+  background: var(--cell);
+}
+.bp-lost span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-lost i {
+  height: 12px;
+  background: var(--ink);
+}
+.bp-lost button:hover i {
+  background: var(--blue);
+}
+.bp-lost b {
+  font-weight: 750;
+  text-align: right;
+}
+.bp-lost .rest {
+  color: var(--soft);
+}
+.bp-lost .rest i {
+  background: #12121255;
+}
+.bp-far {
+  position: relative;
+  height: 204px;
+  margin-top: 12px;
+}
+.bp-far svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bp-far text {
+  font: 500 13px Archivo, sans-serif;
+  fill: var(--soft);
+}
+
+/* ---------- every score ---------- */
+#bp-list {
+  contain: layout;
+}
+.bp-find {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 4px;
+}
+.bp-find h2 {
+  font-size: 26px;
+}
+.bp-find label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(300px, 50%);
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--ink);
+  background: #fff;
+}
+.bp-find input {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  outline: 0;
+}
+.bp-find label:focus-within {
+  outline: 3px solid var(--blue);
+  outline-offset: -1px;
+}
+.bp-group {
+  padding: 20px 24px 8px;
+  border-bottom: 1px solid var(--ink);
+}
+.bp-group header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+.bp-group header span {
+  color: var(--soft);
+}
+.bp-group header button {
+  margin-left: auto;
+}
+.bp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(120px, 1fr) 128px 62px 92px;
+  align-items: center;
+  gap: 18px;
+  min-height: 54px;
+  border-top: 1px solid var(--hair);
+}
+.bp-row .nm {
+  line-height: 1.3;
+}
+.bp-row .nm b {
+  display: block;
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-row .nm span {
+  color: var(--soft);
+  font-size: 14px;
+}
+.bp-row .sc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.bp-row .sc input {
+  width: 58px;
+  height: 38px;
+  border: 1px solid #12121266;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 750;
+  text-align: center;
+}
+.bp-row .sc input:hover {
+  border-color: var(--ink);
+}
+.bp-row .sc input::placeholder {
+  color: var(--blue);
+  opacity: 1;
+}
+.bp-row .fx {
+  font-weight: 800;
+  text-align: right;
+}
+.bp-row.up .fx,
+.bp-row.up .sc input {
+  color: var(--blue);
+}
+.bp-row.down .fx,
+.bp-row.down .sc input {
+  color: var(--red);
+}
+.bp-row .ac {
+  display: flex;
+  justify-content: flex-end;
+}
+.bp-row .ac button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--soft);
+}
+.bp-row .ac button:hover {
+  background: var(--cell);
+  color: var(--ink);
+}
+.bp-row.out .nm b {
+  text-decoration: line-through;
+}
+.bp-row.out .nm b,
+.bp-row.out .sc,
+.bp-row.out .sc input {
+  color: #57574f;
+}
+.bp-row.on {
+  margin: 0 -12px;
+  padding: 0 12px;
+  background: var(--tint);
+}
+.bp-none {
+  padding: 14px 0 18px;
+  color: var(--soft);
+}
+.bp-rest {
+  width: 100%;
+  height: 46px;
+  border-top: 1px solid var(--hair);
+  color: var(--blue);
+  font-weight: 650;
+}
+.bp-rest:hover {
+  background: var(--cell);
+}
+/* a slider that looks like a ruler: ten steps, a handle, and a mark where the real score is */
+.bp-ruler {
+  --at: 0%;
+  --was: -20%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: linear-gradient(var(--ink), var(--ink)) var(--was) 50% / 2px 20px no-repeat, linear-gradient(var(--fill, var(--tint2)), var(--fill, var(--tint2))) 0 50% / var(--at) 12px no-repeat,
+    linear-gradient(90deg, #12121280 1px, transparent 1px) 0 calc(50% + 10px) / calc((100% - 1px) / 10) 7px repeat-x, linear-gradient(#12121280, #12121280) 0 calc(50% + 6.5px) / 100% 1px no-repeat;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.bp-ruler::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+.bp-ruler::-moz-range-track {
+  background: none;
+}
+.bp-ruler::-moz-range-thumb {
+  width: 12px;
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+.bp-ruler:hover::-webkit-slider-thumb {
+  background: var(--blue);
+}
+.bp-ruler.empty::-webkit-slider-thumb {
+  border: 2px dashed var(--blue);
+  background: var(--paper);
+}
+.bp-ruler.empty::-moz-range-thumb {
+  border: 2px dashed var(--blue);
+  background: var(--paper);
+}
+.bp-ruler:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------- the start ---------- */
+.bp-classes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+}
+.bp-class {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 16px 0 6px;
+  border-bottom: 1px solid var(--ink);
+  text-align: left;
+}
+.bp-class:not(:nth-child(3n)) {
+  border-right: 1px solid var(--ink);
+}
+button.bp-class:hover {
+  background: var(--cell);
+}
+button.bp-class:hover h2 {
+  color: var(--blue);
+}
+.bp-class .a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  padding: 0 24px;
+}
+/* a long name gets smaller, so every graph in a row starts at the same height */
+.bp-class .a {
+  container-type: inline-size;
+}
+.bp-class .a h2 {
+  font-size: clamp(16px, (100cqw - 82px) / (var(--n, 9) * 0.735), 21px);
+  line-height: 24px;
+}
+.bp-class .a > strong {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  letter-spacing: -0.05em;
+}
+.bp-class .a > span {
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-class .a > span b {
+  color: var(--ink);
+  font-weight: 750;
+}
+.bp-class.if strong,
+.bp-class.if .a > span b {
+  color: var(--blue);
+}
+.bp-class canvas {
+  display: block;
+  flex: 1 0 auto; /* takes the room that's left when its neighbor is taller */
+  width: 100%;
+  height: clamp(132px, calc((50vh - var(--bar) / 2) / var(--z) - 190px), 300px);
+  margin-top: 10px;
+}
+.bp-class.how {
+  padding: 16px 24px 14px;
+  background: var(--cell);
+}
+#bp-how {
+  margin-top: 12px;
+}
+#bp-how svg {
+  display: block;
+}
+#bp-how text {
+  font: 600 15px Archivo, sans-serif;
+}
+
+/* ---------- plans ---------- */
+.bp-pop {
+  position: absolute;
+  right: 16px;
+  top: 62px;
+  z-index: 30;
+  width: min(380px, calc(100vw / var(--z) - 32px));
+  max-height: calc((100vh - var(--bar)) / var(--z) - 90px);
+  overflow: auto;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(18, 18, 18, 0.22);
+}
+.bp-pop:focus {
+  outline: 0;
+}
+.bp-pop p {
+  margin-top: 6px;
+  color: var(--soft);
+}
+.bp-pop ul {
+  margin: 14px 0 16px;
+  border-top: 1px solid var(--hair);
+}
+.bp-pop li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  min-height: 56px;
+  border-bottom: 1px solid var(--hair);
+}
+.bp-pop li b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-pop li span {
+  color: var(--soft);
+  font-size: 14px;
+}
+.bp-pop li .bp-x {
+  height: 44px;
+  border: 0;
+  color: var(--soft);
+}
+.bp-pop li .now {
+  padding: 3px 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+}
+/* ---------- the end of the page ---------- */
+.bp-foot {
+  overflow: hidden;
+}
+.bp-foot p {
+  max-width: 560px;
+  padding: 26px 24px 8px;
+  color: var(--soft);
+}
+.bp-foot svg {
+  display: block;
+  width: 100%;
+  height: max(136px, 22.64vw / var(--z)); /* the drawing's own shape, so nothing is cut off */
+}
+.bp-foot text {
+  font: 800 172px Archivo, sans-serif;
+  font-stretch: 125%;
+  letter-spacing: -0.055em;
+  fill: var(--ink);
+}
+
+/* ---------- nothing to draw: offline, Schoology down, turned off ---------- */
+.bp.sorry .bp-nav,
+.bp.sorry .bp-top > :not(.bp-logo, .bp-back) {
+  display: none;
+}
+.bp-sorry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.bp.sorry .bp-head .bp-sorry {
+  margin: 22px 0 34px;
+}

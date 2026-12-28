@@ -1,0 +1,38 @@
+/* ---------- the page itself ----------
+   first.js and the few lines in index.html draw the folded sheet before any of this has loaded. */
+@font-face {
+  font-family: Archivo;
+  src: url(/archivo.woff2) format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+}
+:root {
+  --bar: 0px; /* room kept free at the top of the window */
+  color-scheme: light;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  background: #ecece6;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+

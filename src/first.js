@@ -1,0 +1,65 @@
+// Runs before anything else on the page has loaded (scripts/build.mjs puts it inside index.html). It asks for the grades
+// right away, and draws the folded sheet Averages.io ended on, so the move from one site to the other can't be seen.
+(() => {
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const API = local ? 'http://localhost:8787' : 'https://api.averages.io',
+    APP = local ? 'http://localhost:3000' : 'https://app.averages.io';
+  const read = key => {
+    try {
+      return sessionStorage.getItem(key) || '';
+    } catch {
+      return '';
+    }
+  };
+  const write = (key, value) => {
+    try {
+      sessionStorage.setItem(key, value);
+    } catch {
+      /* storage is off: the key lasts until the page is closed or reloaded */
+    }
+  };
+  // what Averages.io handed over is after the #, which browsers never send to a server. It's taken out of the address at once
+  const given = new URLSearchParams(location.hash.slice(1)),
+    pass = given.get('pass') || '';
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  const back = given.get('back') || '';
+  if (/^\/[a-z][a-z0-9-]*(\?[\w=&%.~+-]*)?(#[\w=&%.~+-]*)?$/i.test(back)) write('bp_back', back);
+
+  const tz = encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+  /** The API's answer, or { error }. */
+  const ask = async (path, init) => {
+    try {
+      const r = await fetch(`${API}/blueprints/${path}?tz=${tz}`, { cache: 'no-store', credentials: 'omit', ...init }),
+        d = await r.json().catch(() => ({}));
+      if (d.key) write('bp_key', d.key);
+      return r.ok ? d : { error: d.error || 'unexpected_error', status: r.status };
+    } catch {
+      return { error: 'offline' };
+    }
+  };
+  const open = () => ask('open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass }) }),
+    grades = () => ask('grades', { headers: { Authorization: `Bearer ${read('bp_key')}` } });
+
+  window.BP = { APP, read, write, grades, folded: false, first: null, wanted: given.get('class') || '' };
+  if (!pass && !read('bp_key')) {
+    // opened from a bookmark: Averages.io knows who this is, and sends them right back
+    location.replace(`${APP}/grades?blueprints=1`);
+    return;
+  }
+  window.BP.first = pass ? open() : grades();
+
+  const first = document.getElementById('first');
+  if (!pass || matchMedia('(prefers-reduced-motion: reduce)').matches) return void first.classList.add('plain');
+  // the packet, as big as the last fold left it (foldsFor and packetOf in js/fold.js)
+  window.BP.folded = true;
+  const W = first.clientWidth,
+    H = first.clientHeight;
+  let w = W,
+    h = H;
+  for (let n = 0; n < 3 && (n < 2 || Math.max(w / h, h / w) > 1.35); n++) w >= h ? (w = Math.round(w / 2)) : (h = Math.round(h / 2));
+  const scale = Math.min(190, Math.round(W * 0.42)) / Math.max(w, h),
+    p = first.querySelector('.packet');
+  p.style.width = `${2 * Math.round((w * scale) / 2) + (W % 2)}px`;
+  p.style.height = `${2 * Math.round((h * scale) / 2) + (H % 2)}px`;
+  p.hidden = false;
+})();

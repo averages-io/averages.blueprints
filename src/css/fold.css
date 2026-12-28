@@ -1,0 +1,176 @@
+/* ---------- the folded sheet ---------- */
+.fold {
+  position: fixed;
+  inset: var(--bar) 0 0;
+  z-index: 70;
+  overflow: hidden;
+  color-scheme: light;
+  perspective: 2600px;
+  perspective-origin: 50% 50%;
+}
+.fold-all,
+.fold-desk,
+.fold.desk::before {
+  position: absolute;
+  inset: 0;
+}
+.fold-all {
+  perspective: inherit;
+  perspective-origin: inherit;
+}
+.fold-desk,
+.fold.desk::before {
+  content: '';
+  background: #ecece6 linear-gradient(#12121213 1px, transparent 1px) -1px -1px / 56px 56px;
+  background-image: linear-gradient(#12121213 1px, transparent 1px), linear-gradient(90deg, #12121213 1px, transparent 1px);
+}
+.fold-desk[style*='width'] {
+  inset: auto;
+}
+.fold-under {
+  position: absolute;
+}
+.fold-sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+}
+.fold-flap {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.fold-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+/* each part is a picture of its own while it moves. The page's own color is behind its copy, in case the copy takes a moment */
+.fold-sheet,
+.fold-flap,
+.fold-two {
+  will-change: transform; /* not opacity too: that would flatten them */
+}
+.fold-face,
+.fold-dim {
+  will-change: opacity;
+}
+.on-io .fold-page {
+  background-color: #17171d;
+}
+.on-app .fold-page {
+  background-color: #ecece6;
+}
+/* the back of the paper, with the creases of the folds still to come */
+.fold-paper {
+  position: absolute;
+  background-color: var(--back);
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px #ffffff3d;
+}
+.fold-paper.next-x {
+  background-image: linear-gradient(#ffffff3d, #ffffff3d);
+  background-position: 50% 0;
+  background-size: 1px 100%;
+}
+.fold-paper.next-y {
+  background-image: linear-gradient(#ffffff3d, #ffffff3d);
+  background-position: 0 50%;
+  background-size: 100% 1px;
+}
+.on-io {
+  --back: #dc4247;
+}
+.on-app {
+  --back: #0041ba;
+}
+.fold-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+.fold-logo {
+  width: 62%;
+  overflow: visible;
+}
+.fold-flap .fold-logo {
+  width: auto;
+  height: 62%;
+  aspect-ratio: 468 / 470;
+  max-width: 62%;
+}
+.fold-logo .line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 8;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.fold-packet {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.fold-two {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.fold-shadow {
+  position: absolute;
+  inset: 16px 8px -10px;
+  background: #12121247;
+  filter: blur(12px);
+}
+
+/* ---------- from the start to a class and back: one sheet slides over the other ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* the top stays put: it's the same on both */
+::view-transition-group(bp-top),
+::view-transition-group(bp-nav),
+::view-transition-old(bp-top),
+::view-transition-new(bp-top),
+::view-transition-old(bp-nav),
+::view-transition-new(bp-nav) {
+  animation: none;
+}
+::view-transition-old(bp-top),
+::view-transition-old(bp-nav) {
+  display: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+[data-move='in']::view-transition-new(root) {
+  animation: 0.34s cubic-bezier(0.2, 0.75, 0.2, 1) sheet-in;
+}
+[data-move='out']::view-transition-old(root) {
+  z-index: 1;
+  animation: 0.28s cubic-bezier(0.5, 0, 0.8, 0.4) both sheet-out;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+    box-shadow: -1px 0 0 #121212, -30px 0 60px #12121240;
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateX(100%);
+    box-shadow: -1px 0 0 #121212, -30px 0 60px #12121240;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

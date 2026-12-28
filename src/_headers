@@ -1,0 +1,19 @@
+# Safety headers for every page and file (Cloudflare reads this file; scripts/build.mjs fills in the fingerprint).
+#   Content-Security-Policy  only this site's own scripts run, plus the one inside index.html by its fingerprint. The page
+#                            can only talk to api.averages.io, and nothing can put it in a frame. Styles allow inline ones
+#                            because the graph's helpers set sizes that way.
+#   Referrer-Policy          no other site is told which class page someone was on
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-%%FIRST_HASH%%'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://api.averages.io; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Their names change whenever they do, so browsers can keep them for a year
+/app.*
+  Cache-Control: public, max-age=31536000, immutable
+/archivo.woff2
+  Cache-Control: public, max-age=31536000
