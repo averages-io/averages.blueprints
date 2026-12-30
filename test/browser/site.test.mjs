@@ -482,6 +482,56 @@ for (const [width, height] of [
   api.answer = sample();
 }
 
+// ---------- typing over a score, and + past full marks ----------
+{
+  const p = await algebra(),
+    grade = async () => parseFloat(await text(p, '.bp-grade b')),
+    score = () => p.inputValue('#bp-score'),
+    keys = async list => {
+      const seen = [];
+      for (const k of list) {
+        await p.keyboard.press(k);
+        await p.waitForTimeout(40);
+        seen.push(await score());
+      }
+      return seen;
+    };
+  await p.locator('#bp-graph canvas').focus();
+  await p.keyboard.press('Home');
+  for (let i = 0; i < 60 && (await text(p, '.bp-what b')) !== 'HW 5.3: Factoring'; i++) await p.keyboard.press('ArrowRight');
+  const before = await grade();
+  check('20 of 20 is picked', await score(), '20');
+  await p.click('[data-by="1"]');
+  await p.click('[data-by="1"]');
+  check('+ goes past full marks', [await score(), (await grade()) > before], ['22', true]);
+  for (let i = 0; i < 12; i++) await p.click('[data-by="1"]');
+  check('  up to what you can type', await score(), '30');
+  await p.click('[data-by="-1"]');
+  check('  and - comes back down', await score(), '29');
+  await p.click('#bp-dock [data-back]');
+  await p.click('#bp-score');
+  await p.keyboard.press('End');
+  check('removing 20 leaves the box empty, not back at 20', await keys(['Backspace', 'Backspace']), ['2', '']);
+  check('  and it counts as 0', (await grade()) < before);
+  check('  so another score can be typed', await keys(['1', '5']), ['1', '15']);
+  await keys(['Backspace', 'Backspace']);
+  await p.keyboard.press('Enter');
+  check('left empty, it says 0', await score(), '0');
+  await p.click('#bp-dock [data-back]');
+  check('the real score is one click away', [await score(), await grade()], ['20', before]);
+  const cell = p.locator('.bp-row', { hasText: 'HW 5.3: Factoring' }).locator('.sc input');
+  await cell.fill('');
+  await cell.press('Enter');
+  check('the same in the list', [await cell.inputValue(), (await grade()) < before], ['0', true]);
+  const due = p.locator('.bp-row', { hasText: 'HW 6.2: Logs' }).locator('.sc input');
+  await due.fill('18');
+  await due.press('Enter');
+  await due.fill('');
+  await due.press('Enter');
+  check('not graded yet: emptied, it is a ? again', await due.inputValue(), '');
+  await p.context().close();
+}
+
 // ---------- extra credit: out of 0 ----------
 {
   api.answer = sample();

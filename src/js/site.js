@@ -584,8 +584,12 @@ function setScore(a, v, live = false) {
 function stepBy(n) {
   const a = ui.sel;
   if (a.out) return;
-  setScore(a, clamp((a.v ?? Math.round(a.p * 0.8)) + n, 0, a.p ? Math.max(a.p, a.v ?? 0, a.s ?? 0) : 1000));
+  setScore(a, clamp((a.v ?? Math.round(a.p * 0.8)) + n, 0, Math.max(mostOf(a.p), a.v ?? 0, a.s ?? 0)));
 }
+/** The most a score can be, typed or with + : half as much again as full marks, so extra credit fits. */
+const mostOf = p => (p ? p * 1.5 : 1000);
+/** What an emptied box means: 0 for work that has a grade, nothing yet for work that hasn't. */
+const emptied = a => (a.s == null ? null : 0);
 /** "45", "45/50" or "90%". For extra credit (p is 0) only points. undefined: not a score. null: empty. */
 function readScore(text, p) {
   const t = text.trim().replace(',', '.');
@@ -593,7 +597,7 @@ function readScore(text, p) {
   if (/^\?+$/.test(t)) return '?';
   const m = /^(\d*\.?\d+)\s*(%|\/\s*\d+)?$/.exec(t);
   if (!m || (!p && m[2] === '%')) return undefined;
-  return Math.min(+(m[2] === '%' ? (m[1] * p) / 100 : +m[1]).toFixed(2), p ? p * 1.5 : 1000);
+  return Math.min(+(m[2] === '%' ? (m[1] * p) / 100 : +m[1]).toFixed(2), mostOf(p));
 }
 function drawDock() {
   const dock = $('#bp-dock'),
@@ -635,7 +639,8 @@ function drawDock() {
     back = $('[data-back]', dock);
   $('[data-near="-1"]', dock).disabled = at <= 0;
   $('[data-near="1"]', dock).disabled = at < 0 || at === list.length - 1;
-  if (box && (document.activeElement !== box || readScore(box.value, a.p) !== a.v)) box.value = a.v == null ? '' : plain(a.v);
+  // while you type, the box stays the way you left it: empty too, on the way to another score
+  if (box && (document.activeElement !== box || (readScore(box.value, a.p) ?? emptied(a)) !== a.v)) box.value = a.v == null ? '' : plain(a.v);
   // the percent when it's what it is (or what you'd need), and what it does to your grade when you changed it
   const share = a.v == null ? '–' : a.p ? `${Math.round((a.v / a.p) * 100)}%` : `+${plain(a.v)}`,
     plainOne = by == null || a.goal;
@@ -1008,7 +1013,7 @@ site.addEventListener('input', e => {
     const v = readScore(el.value, ui.sel.p);
     if (v === '?') {
       askOn(ui.sel, el);
-    } else if (v !== undefined && v !== ui.sel.v) setScore(ui.sel, v ?? ui.sel.s);
+    } else if (v !== undefined && (v ?? emptied(ui.sel)) !== ui.sel.v) setScore(ui.sel, v ?? emptied(ui.sel));
   } else if (el.id === 'bp-of') {
     const a = ui.sel,
       p = Math.round(+el.value);
@@ -1062,8 +1067,11 @@ site.addEventListener('change', e => {
   if (!a) return;
   const v = readScore(e.target.value, a.p);
   if (v === '?') askOn(a, e.target);
-  else if (v !== undefined) setScore(a, v ?? a.s);
+  else if (v !== undefined) setScore(a, v ?? emptied(a));
   e.target.value = a.v == null ? '' : plain(a.v); // not a score, or written another way
+});
+site.addEventListener('focusout', e => {
+  if (e.target.id === 'bp-score' && ui.sel) e.target.value = ui.sel.v == null ? '' : plain(ui.sel.v);
 });
 site.addEventListener('focusin', e => {
   if (e.target.matches('.bp-num input, .sc input')) e.target.select();
