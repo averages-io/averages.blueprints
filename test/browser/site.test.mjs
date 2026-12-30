@@ -404,11 +404,67 @@ for (const [width, height] of [
   await p.waitForTimeout(120);
   check('pulling a column lets go of the target', [(await now())[3], (await first())[0] < 46], [null, true]);
   await reset();
+  const typedless = (await now())[1];
   await aim();
   await p.evaluate(() => document.querySelector('#bp-more [data-more]').click());
   await p.waitForTimeout(80);
-  check('one more coming up keeps the target, worked out again', [(await now())[0], (await now())[2] > on[2]], [on[0], true]);
+  const added = async () => (await saved()).a.filter(q => q.mine).map(q => [q.v, q.bits]);
+  check('adding one lets go of the target, and the new one is a ?', [await now(), await added()], [[null, typedless, 0, null], [[null, 0]]]);
+  await aim();
+  await p.evaluate(() => document.querySelector('#bp-list [data-more]').click());
+  await p.waitForTimeout(80);
+  check('  from the list too', [(await now())[3], await added()], [null, [[null, 0], [null, 0]]]);
+  await aim();
+  await p.evaluate(() => document.querySelector('#bp-more [data-less]:not(:disabled)').click());
+  await p.waitForTimeout(80);
+  check('  and so does taking one out', [(await now())[3], await added()], [null, [[null, 0]]]);
+  await p.click('[data-undo]');
+  await p.waitForTimeout(80);
+  check('  undo brings the target back', (await now())[3] != null);
+  await reset();
+  for (let i = 0; i < 6; i++) await p.evaluate(() => document.querySelector('#bp-more [data-more]').click());
+  await aim();
+  check('six of the same that you added are one line under the target', await p.evaluate(() => [...document.querySelectorAll('.bp-why li span')].map(e => e.textContent).filter(t => /added|Next/.test(t))), ['6 you added in Tests']);
   await p.context().close();
+}
+
+// ---------- what a random clicker found ----------
+{
+  const p = await algebra(),
+    names = () => p.evaluate(() => [...document.querySelectorAll('.bp-row .nm b')].map(e => e.textContent).filter(t => /^Next in Tests/.test(t)));
+  const more = () => p.evaluate(() => document.querySelector('#bp-list [data-more="0"]').click());
+  await more();
+  await more();
+  await p.evaluate(() => [...document.querySelectorAll('.bp-row')].find(e => e.querySelector('.nm b').textContent === 'Next in Tests').querySelector('[data-out]').click());
+  await more();
+  check('two scores you added never have the same name', (await names()).sort(), ['Next in Tests', 'Next in Tests (2)']);
+  await p.fill('#bp-score', '50');
+  const of = p.locator('#bp-of');
+  await of.fill('20');
+  await of.press('Enter');
+  check('out of fewer points: the score comes down with it', [await p.inputValue('#bp-score'), await of.inputValue()], ['30', '20']);
+  for (const junk of ['', '-3', 'abc']) {
+    await of.fill(junk);
+    await of.press('Enter');
+    check(`"${junk}" in the "of" box: it says 20 again`, await of.inputValue(), '20');
+  }
+  await p.click('[data-undo]');
+  check('undo changes the "of" box too', await of.inputValue(), '50');
+  await p.context().close();
+}
+{
+  api.answer = sample();
+  api.answer.classes[0].cats = [{ n: 'Projects', w: 100, a: [{ id: '1', t: 'Bowl', s: 30, p: 25, at: Date.now() - 864e5 }, { id: '2', t: 'Mask', s: 23, p: 25, at: Date.now() - 9 * 864e5 }] }];
+  api.answer.classes[0].pct = null;
+  const p = await algebra(),
+    say = () => text(p, '#bp-lost p');
+  check('over 100%: no minus points between you and 100%', await say(), 'You’re at 100% or more, even with these.');
+  const mask = p.locator('.bp-row', { hasText: 'Mask' }).locator('.sc input');
+  await mask.fill('5');
+  await mask.press('Enter');
+  check('under 100% with extra credit: it says what that gave back', [await say(), await text(p, '.bp-lost b')], ['The 30.0 between you and 100%. Extra credit gave 10.0 back.', '40.0']);
+  await p.context().close();
+  api.answer = sample();
 }
 
 // ---------- the pointer still on a score that's gone ----------
@@ -544,6 +600,51 @@ for (const [width, height] of [
   await due.press('Enter');
   check('not graded yet: emptied, it is a ? again', await due.inputValue(), '');
   await p.context().close();
+}
+
+// ---------- quicker than the animations ----------
+{
+  const p = await algebra({}),
+    last = await p.evaluate(async () => {
+      const wait = ms => new Promise(done => setTimeout(done, ms)),
+        canvas = document.querySelector('#bp-graph canvas'),
+        name = () => document.querySelector('.bp-what b')?.textContent;
+      document.querySelector('#bp-list [data-more="2"]').click();
+      await wait(700);
+      const added = name();
+      document.querySelector('#bp-dock [data-out]').click();
+      await wait(30); // its column is still closing
+      canvas.focus();
+      canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      return [added, name()];
+    });
+  check('a score that was just taken out can’t be picked while its column closes', last, ['Next in Participation', 'Week 14']);
+  await p.evaluate(() => {
+    document.querySelector('[data-home]').click();
+    document.querySelectorAll('#bp-nav [data-class]')[1].click();
+  });
+  await p.waitForTimeout(700);
+  check('two clicks right after each other: the last one wins', [await text(p, '.bp-head h1'), new URL(p.url()).pathname], ['Biology', '/biology']);
+  await p.context().close();
+}
+
+// ---------- a browser that keeps nothing for sites ----------
+{
+  const context = await browser.newContext(quick);
+  await context.addInitScript(() => {
+    for (const k of ['localStorage', 'sessionStorage'])
+      Object.defineProperty(window, k, {
+        get() {
+          throw new Error('denied');
+        },
+      });
+  });
+  const p = await context.newPage();
+  p.on('pageerror', e => check(`no errors: ${e.message}`, false));
+  await p.goto(`${SITE}/algebra-2#pass=p`);
+  await drawn(p);
+  check('it opens all the same', await text(p, '.bp-head h1'), 'Algebra 2');
+  await context.close();
 }
 
 // ---------- extra credit: out of 0 ----------

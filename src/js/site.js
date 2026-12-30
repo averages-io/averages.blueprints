@@ -86,7 +86,7 @@ function watch(canvas) {
 
 /* ---------- changing things ----------
    Every change goes through here: it can be taken back, and the page follows. The target you picked under Reach a grade
-   is worked out again when more or less is coming up, and lets go when you change a score yourself (offTarget).
+   lets go when you change, add or take out a score yourself (offTarget).
    key: changes with the same key right after each other are one step back, not ten. live: more of it is on the way. */
 function change(f, { key = null, ms, live } = {}) {
   const before = snapshot(),
@@ -109,7 +109,7 @@ function step(from, to) {
   if (!from.length) return;
   to.push(snapshot());
   restore(from.pop());
-  lastKey = null;
+  lastKey = ui.why = null;
   refresh();
 }
 /** Before a score is changed by hand: the target lets go, and what it filled in goes back to a "?". Undo brings it back. */
@@ -120,6 +120,7 @@ const undo = () => step(past, future),
   redo = () => step(future, past);
 function startOver() {
   const before = snapshot();
+  ui.why = null;
   if (ui.c) {
     ui.c.goal = null;
     for (const k of ui.c.cats) {
@@ -323,7 +324,7 @@ function showClass(c) {
 function drawHead() {
   const c = ui.c,
     g = gradeOf(c);
-  fill($('#bp-head'), `<div><h1 style="--n:${c.n.length}">${esc(c.n)}</h1><p>${whatIfs(changesIn(c)) || esc(whereOf(c))}</p></div>${gradeHTML(g, gradeOf(c, true), upFrom(g))}`);
+  fill($('#bp-head'), `<div><h1 style="--n:${c.n.length};--word:${Math.max(...c.n.split(/[\s-]+/).map(w => w.length))}">${esc(c.n)}</h1><p>${whatIfs(changesIn(c)) || esc(whereOf(c))}</p></div>${gradeHTML(g, gradeOf(c, true), upFrom(g))}`);
 }
 
 /** The names under the blocks. Click one and it fills the graph. When they don't fit, they're a list. */
@@ -514,7 +515,7 @@ function wireGraph() {
 const inView = () =>
   plot.blocks
     .filter(b => plot.focus == null || plot.focus === b.n)
-    .flatMap(b => b.cols.map(q => q.a))
+    .flatMap(b => b.cols.filter(q => !q.gone).map(q => q.a)) // not one that was just taken out and is still closing
     .filter(a => !a.none);
 function focusScore() {
   const box = $('#bp-score');
@@ -636,11 +637,13 @@ function drawDock() {
     at = list.indexOf(a),
     by = effectOf(ui.c, a),
     box = $('#bp-score'),
+    of = $('#bp-of'),
     back = $('[data-back]', dock);
   $('[data-near="-1"]', dock).disabled = at <= 0;
   $('[data-near="1"]', dock).disabled = at < 0 || at === list.length - 1;
   // while you type, the box stays the way you left it: empty too, on the way to another score
   if (box && (document.activeElement !== box || (readScore(box.value, a.p) ?? emptied(a)) !== a.v)) box.value = a.v == null ? '' : plain(a.v);
+  if (of && (!of.value.trim() || Math.round(+of.value) !== a.p)) of.value = plain(a.p);
   // the percent when it's what it is (or what you'd need), and what it does to your grade when you changed it
   const share = a.v == null ? '–' : a.p ? `${Math.round((a.v / a.p) * 100)}%` : `+${plain(a.v)}`,
     plainOne = by == null || a.goal;
@@ -703,7 +706,17 @@ function drawReach() {
 }
 /** Under the grade you picked: every score it takes, or why it's out of reach. */
 function why(c, R, r) {
-  if (r.state === 'need') return `<div class="bp-why"><ul>${R.open.map(a => `<li><span>${esc(a.t)}</span><b>${plain(needed(a, r.x))} of ${plain(a.p)}</b></li>`).join('')}</ul></div>`;
+  if (r.state === 'need') {
+    // a lot of the same that you added is one line
+    const same = a => (a.mine ? R.open.filter(q => q.mine && q.p === a.p && catOf(c, q) === catOf(c, a)) : [a]),
+      lines = R.open.map(a => {
+        const all = same(a),
+          many = all.length > 3;
+        if (many && all[0] !== a) return '';
+        return `<li><span>${many ? `${all.length} you added in ${esc(catOf(c, a).n)}` : esc(a.t)}</span><b>${plain(needed(a, r.x))} of ${plain(a.p)}${many ? ' each' : ''}</b></li>`;
+      });
+    return `<div class="bp-why"><ul>${lines.join('')}</ul></div>`;
+  }
   const way = wayBack(c, r.cut),
     best = `${pct(R.best)}, ${aOr(letterOf(R.best))}`;
   const first = R.open.length ? `With full marks on ${R.open.length === 1 ? 'it' : 'all of them'} you’d get ${best}.` : `Your grade is ${best}.`;
@@ -730,18 +743,20 @@ function aimFor(cut) {
 
 /* ---------- where your points went, and the quarter so far ---------- */
 function drawLost() {
-  const list = lostIn(ui.c).filter(q => q.by > 0.0001),
+  const every = lostIn(ui.c),
+    list = every.filter(q => q.by > 0.0001),
+    extra = -every.filter(q => q.by < -0.0001).reduce((sum, q) => sum + q.by, 0), // what extra credit gave back
     top = list.slice(0, 5),
     rest = list.slice(5),
     all = 100 - (gradeOf(ui.c) ?? 100);
   if (!list.length) return fill($('#bp-lost'), gradeOf(ui.c) == null ? '<p>Nothing counts right now.</p>' : '<p>Nowhere. You have every point there is.</p>');
   const shown = top.map(q => round1(q.by)),
-    left = round1(round1(all) - shown.reduce((a, b) => a + b, 0)),
+    left = extra ? round1(rest.reduce((sum, q) => sum + q.by, 0)) : round1(round1(all) - shown.reduce((a, b) => a + b, 0)),
     most = Math.max(top[0].by, left),
     bar = by => `<i style="width:${Math.max(2, (by / most) * 100)}%"></i>`;
   fill(
     $('#bp-lost'),
-    `<p>The ${round1(all).toFixed(1)} between you and 100%.</p><div class="bp-lost">${top.map((q, n) => `<button data-pick="${q.a.id}" data-key="p${q.a.id}"><span>${esc(q.a.t)}</span>${bar(q.by)}<b>${shown[n].toFixed(1)}</b></button>`).join('')}${rest.length || (ui.c.off && left > 0) ? `<div class="rest"><span>${rest.length ? (rest.length === 1 ? 'One other' : `${rest.length} others`) : 'Rules your teacher set'}</span>${bar(left)}<b>${left.toFixed(1)}</b></div>` : ''}</div>`,
+    `<p>${round1(all) > 0 ? `The ${round1(all).toFixed(1)} between you and 100%.${round1(extra) > 0 ? ` Extra credit gave ${round1(extra).toFixed(1)} back.` : ''}` : 'You’re at 100% or more, even with these.'}</p><div class="bp-lost">${top.map((q, n) => `<button data-pick="${q.a.id}" data-key="p${q.a.id}"><span>${esc(q.a.t)}</span>${bar(q.by)}<b>${shown[n].toFixed(1)}</b></button>`).join('')}${left > 0 && (rest.length || ui.c.off) ? `<div class="rest"><span>${rest.length ? (rest.length === 1 ? 'One other' : `${rest.length} others`) : 'Rules your teacher set'}</span>${bar(left)}<b>${left.toFixed(1)}</b></div>` : ''}</div>`,
   );
 }
 function drawFar() {
@@ -887,7 +902,9 @@ function openPlans(on) {
 const speak = text => ($('#bp-say').textContent = text);
 
 /* ---------- moving between pages ---------- */
+let swapping = null; // the page that's about to change: the browser takes its picture of this one first
 function goTo(c) {
+  swapping?.(); // another click before that: the first one is done now, so the last one always wins
   if (c === ui.c) return void site.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   const swap = () => {
     if (c) showClass(c);
@@ -897,17 +914,21 @@ function goTo(c) {
   };
   openPlans(false);
   // from one class to the next the graph itself changes shape. To and from the start, one sheet slides over the other
-  if (calm() || !document.startViewTransition || (c && ui.c)) {
+  if (calm() || stage.busy || !document.startViewTransition || (c && ui.c)) {
     const top = site.scrollTop;
     swap();
     if (top > $('#view').offsetTop) site.scrollTop = Math.min(top, $('#view').offsetTop);
     return;
   }
   document.documentElement.dataset.move = c ? 'in' : 'out';
-  document.startViewTransition(() => {
+  const now = () => {
+    if (swapping !== now) return;
+    swapping = null;
     swap();
     site.scrollTop = 0;
-  });
+  };
+  swapping = now;
+  document.startViewTransition(now).ready.catch(() => {}); // skipped: the page just changes without moving
 }
 let onPage = null; // the draft's address bar listens here
 
@@ -967,12 +988,16 @@ const actions = {
   more: (n, el) => {
     const fromList = !!el.closest('#bp-list');
     let a;
-    change(() => (a = addTo(ui.c.cats[+n])));
+    change(() => {
+      offTarget();
+      a = addTo(ui.c.cats[+n]);
+    });
     if (fromList) pickFrom(a.id);
     speak(`Added ${a.t}`);
   },
   less: n =>
     change(() => {
+      offTarget();
       const k = ui.c.cats[+n],
         mine = k.a.filter(a => a.mine && a.p),
         open = k.a.find(a => a.open && a.p);
@@ -995,7 +1020,7 @@ const actions = {
     drawReach();
   },
   save: savePlan,
-  plan: id => change(() => restore(+id ? ui.plans.find(p => p.id === +id).s : EMPTY)) || drawPlans(),
+  plan: id => change(() => (ui.why = null) || restore(+id ? ui.plans.find(p => p.id === +id).s : EMPTY)) || drawPlans(),
   drop: id => {
     ui.plans = ui.plans.filter(p => p.id !== +id);
     keep();
@@ -1063,6 +1088,12 @@ for (const type of ['pointerup', 'pointercancel'])
     }),
   );
 site.addEventListener('change', e => {
+  if (!ui.c) return; // a box you were still typing in when you left the class
+  // out of fewer points now than the score you gave it: the score comes down with it
+  if (e.target.id === 'bp-of' && ui.sel?.v > mostOf(ui.sel.p)) {
+    ui.sel.v = mostOf(ui.sel.p);
+    return refresh();
+  }
   if (e.target.dataset.slide) {
     slid = false;
     return refresh();
@@ -1077,6 +1108,7 @@ site.addEventListener('change', e => {
 });
 site.addEventListener('focusout', e => {
   if (e.target.id === 'bp-score' && ui.sel) e.target.value = ui.sel.v == null ? '' : plain(ui.sel.v);
+  if (e.target.id === 'bp-of' && ui.sel) e.target.value = plain(ui.sel.p); // left empty, or not a number
 });
 site.addEventListener('focusin', e => {
   if (e.target.matches('.bp-num input, .sc input')) e.target.select();

@@ -16,7 +16,7 @@ function write(g, text, x, y, { size = 15, weight = 500, face = 'normal', color 
   return g.measureText(t).width;
 }
 /** An empty sheet with the name on top, the grade on the right and the logo at the foot. */
-function sheetFor(H, title, line, g, real, note) {
+function sheetFor(H, title, line, g, real, note, tried) {
   const W = 1200,
     canvas = document.createElement('canvas'),
     p = canvas.getContext('2d'),
@@ -33,11 +33,15 @@ function sheetFor(H, title, line, g, real, note) {
   p.fillStyle = paper;
   for (let x = 23; x < W; x += 24) p.fillRect(x, 0, 1, 146);
   for (let y = 23; y < 146; y += 24) p.fillRect(0, y, W, 1);
-  write(p, title, 40, 84, { size: 54, weight: 800, face: 'expanded' });
-  write(p, line, 41, 116, { size: 18, color: SOFT });
   const wide = g == null ? 0 : write(p, nice(letterOf(g)), W - 40, 116, { size: 104, weight: 800, face: 'expanded', align: 'right', color: other ? BLUE : INK });
-  write(p, pct(g), W - 62 - wide, 90, { size: 28, weight: 800, face: 'expanded', align: 'right', color: other ? BLUE : INK });
-  write(p, other ? `What if. Really ${aOr(letterOf(real))}, ${pct(real)}` : note, W - 62 - wide, 115, { size: 17, color: SOFT, align: 'right' });
+  const next = write(p, pct(g), W - 62 - wide, 90, { size: 28, weight: 800, face: 'expanded', align: 'right', color: other ? BLUE : INK });
+  const under = write(p, other ? `What if. Really ${aOr(letterOf(real))}, ${pct(real)}` : note, W - 62 - wide, 115, { size: 17, color: SOFT, align: 'right' });
+  // the name gets what's left next to the grade: smaller when it's long, then narrower
+  const room = W - 62 - wide - Math.max(next, under) - 40 - 28;
+  p.font = '800 expanded 54px Archivo, sans-serif';
+  if ('fontStretch' in p) p.fontStretch = 'expanded';
+  write(p, title, 40, 84, { size: clamp(Math.floor((54 * room) / p.measureText(title).width), 32, 54), weight: 800, face: 'expanded', width: room });
+  write(p, line, 41, 116, { size: 18, color: SOFT });
   p.fillStyle = INK;
   p.fillRect(0, H - 64, W, 1);
   p.save();
@@ -47,7 +51,7 @@ function sheetFor(H, title, line, g, real, note) {
   p.fill(new Path2D(MARK.A + MARK.tri + MARK.app), 'evenodd');
   p.restore();
   write(p, 'blueprints', 86, H - 25, { size: 21, weight: 800, face: 'expanded' });
-  write(p, other || changesAll() ? 'A what-if, not a real report card' : 'blueprints.averages.app', W - 40, H - 26, { size: 16, color: SOFT, align: 'right' });
+  write(p, other || tried ? 'A what-if, not a real report card' : 'blueprints.averages.app', W - 40, H - 26, { size: 16, color: SOFT, align: 'right' });
   return { canvas, p, W };
 }
 /** A graph on a picture. */
@@ -63,14 +67,16 @@ function classPicture(c) {
   const list = itemsOf(c).filter(changed),
     rows = Math.min(4, Math.ceil(list.length / 2)),
     H = 692 + (rows ? 40 + rows * 28 : 0);
-  const { canvas, p, W } = sheetFor(H, c.n, whereOf(c), gradeOf(c), gradeOf(c, true), upFrom(gradeOf(c)));
+  const { canvas, p, W } = sheetFor(H, c.n, whereOf(c), gradeOf(c), gradeOf(c, true), upFrom(gradeOf(c)), changesIn(c));
   const graph = graphOn(p, c, 0, 140, W, 396, false);
   for (const b of graph.blocks) {
     const x = Math.max(b.x, graph.x0),
       width = b.right - x;
+    if (width < 24) continue;
     write(p, b.k.n, x, 560, { size: 19, weight: 800, face: 'semi-expanded', width });
-    write(p, `${b.k.w}% of your grade`, x, 582, { color: SOFT, width });
-    write(p, averageText(b.k), x, 602, { color: SOFT, width });
+    const tight = width < 100 && average(b.k) != null; // only the numbers, instead of half the words
+    write(p, tight ? `${b.k.w}%` : `${b.k.w}% of your grade`, x, 582, { color: SOFT, width });
+    write(p, tight ? `${pct(average(b.k))} avg` : averageText(b.k), x, 602, { color: SOFT, width });
   }
   if (rows) {
     write(p, 'What if', 40, 646, { size: 19, weight: 800, face: 'expanded' });
@@ -89,7 +95,7 @@ function classPicture(c) {
 function homePicture() {
   const n = changesAll(),
     rows = Math.ceil((CLASSES.length + 1) / 3), // one place more, for the logo
-    { canvas, p, W } = sheetFor(210 + rows * 297, TERM || 'Your classes', `${CLASSES.length} classes, ${gpaText()} GPA${n ? `, ${plural(n, 'what-if')}` : ''}`, overall(), overall(true), 'overall'),
+    { canvas, p, W } = sheetFor(210 + rows * 297, TERM || 'Your classes', `${CLASSES.length} classes, ${gpaText()} GPA${n ? `, ${plural(n, 'what-if')}` : ''}`, overall(), overall(true), 'overall', n),
     w = W / 3;
   p.fillStyle = INK;
   for (let y = 0; y < rows; y++) p.fillRect(0, 146 + y * 297, W, 1);

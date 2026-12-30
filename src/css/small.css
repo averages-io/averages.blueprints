@@ -168,7 +168,8 @@
     padding: 16px 16px 10px;
   }
   .bp-head h1 {
-    font-size: clamp(25px, calc(7.4vw / var(--z)), 34px);
+    /* smaller for a very long name, and for a long word: it stays whole next to the grade */
+    font-size: clamp(18px, min(7.4vw / var(--z), max(21px, 900px / var(--n, 9)), (100cqw - 128px) / (var(--word, 9) * 0.76)), 34px);
   }
   .bp-head p {
     margin-top: 6px;
@@ -352,6 +353,30 @@
   .bp-ed .bp-do .bp-btn {
     flex: 1;
     height: 42px;
+  }
+}
+@media (max-width: 380px) {
+  .bp-ed .bp-fx span {
+    white-space: normal;
+  }
+  .bp-ed .bp-num button {
+    width: 44px;
+  }
+  .bp-ed .bp-num > input {
+    width: 58px;
+  }
+  .bp-ed .bp-num label input {
+    width: 48px;
+  }
+  .bp-ed .bp-do {
+    gap: 6px;
+  }
+  .bp-ed .bp-do .bp-btn {
+    overflow: hidden;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 14px;
+    text-overflow: ellipsis;
   }
 }
 /* the names under the graph, when they don't fit next to each other */

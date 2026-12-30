@@ -83,8 +83,12 @@ function bringBack(answer) {
     ui.plan = +had.plan || ui.plans.length;
     restore(unpack(had.now));
   } catch {
-    localStorage.removeItem(SAVED);
     ui.plans = [];
     restore(EMPTY);
+    try {
+      localStorage.removeItem(SAVED); // it can't be read
+    } catch {
+      /* the browser keeps nothing for this site: start without it */
+    }
   }
 }

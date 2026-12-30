@@ -194,6 +194,11 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.bp-nav button span {
+  overflow: hidden;
+  max-width: 250px;
+  text-overflow: ellipsis;
+}
 .bp-nav > :first-child {
   flex-grow: 0;
   padding-left: 22px;
@@ -266,6 +271,16 @@
   justify-content: space-between;
   gap: 24px;
   padding: 20px 24px 12px;
+}
+/* a name never pushes the grade off the page */
+.bp-head > div:first-child {
+  min-width: 0;
+}
+.bp-head h1 {
+  overflow-wrap: anywhere;
+}
+.bp-head > .bp-grade {
+  flex: none;
 }
 .bp-head p {
   margin-top: 8px;

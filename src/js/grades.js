@@ -232,8 +232,12 @@ function usualPoints(k) {
   return [...seen].sort((a, b) => b[1] - a[1])[0]?.[0] || 10;
 }
 function addTo(k) {
-  const n = k.a.filter(a => a.mine).length + 1;
-  const a = ready({ t: `Next in ${k.n}${n > 1 ? ` (${n})` : ''}`, s: null, p: usualPoints(k), d: '', mine: true });
+  // the first name that's free: one in the middle can have been taken out
+  const used = new Set(k.a.map(a => a.t)),
+    name = n => `Next in ${k.n}${n > 1 ? ` (${n})` : ''}`;
+  let n = 1;
+  while (used.has(name(n))) n++;
+  const a = ready({ t: name(n), s: null, p: usualPoints(k), d: '', mine: true });
   k.a.unshift(a);
   return a;
 }
