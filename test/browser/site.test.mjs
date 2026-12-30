@@ -519,6 +519,20 @@ for (const [width, height] of [
   check('left empty, it says 0', await score(), '0');
   await p.click('#bp-dock [data-back]');
   check('the real score is one click away', [await score(), await grade()], ['20', before]);
+  const spots = () => p.evaluate(() => [...document.querySelectorAll('.bp-ed > *, .bp-do > *')].map(e => [e.className, Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().width)])),
+    off = () => p.evaluate(() => ['ask', 'back'].map(k => document.querySelector(`#bp-dock [data-${k}]`).disabled)),
+    still = await spots();
+  check('at the real score, Back to 20 is grayed out', await off(), [false, true]);
+  await p.click('[data-by="-1"]');
+  check('  changing the score turns it on, and nothing moves', [await off(), await spots()], [[false, false], still]);
+  await p.click('#bp-dock [data-ask]');
+  check('  Make it ? grays itself out, and nothing moves', [await off(), await spots()], [[true, false], still]);
+  await p.focus('#bp-dock [data-back]');
+  await p.keyboard.press('Enter');
+  check('  back again with the keyboard, which keeps its place in the bar', [await off(), await spots(), await p.evaluate(() => document.activeElement.dataset.key)], [[false, true], still, 'out']);
+  await p.click('#bp-dock [data-out]');
+  check('  left out: both are gray', await off(), [true, true]);
+  await p.click('#bp-dock [data-out]');
   const cell = p.locator('.bp-row', { hasText: 'HW 5.3: Factoring' }).locator('.sc input');
   await cell.fill('');
   await cell.press('Enter');

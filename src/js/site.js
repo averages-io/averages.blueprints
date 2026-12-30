@@ -627,7 +627,7 @@ function drawDock() {
             : `<button data-by="-1" data-key="less" aria-label="One point less">${icon('minus')}</button><input id="bp-score" data-key="score" inputmode="decimal" autocomplete="off" aria-label="Score" placeholder="?"><button data-by="1" data-key="more" aria-label="One point more">${icon('plus')}</button>${a.mine ? `<label>of<input id="bp-of" data-key="of" inputmode="numeric" autocomplete="off" aria-label="Out of how many points" value="${plain(a.p)}"></label>` : `<span>of ${plain(a.p)}</span>`}`
         }</div>
         <div class="bp-fx"></div>
-        <div class="bp-do">${a.out ? '' : '<button class="bp-btn" data-ask data-key="ask">Make it ?</button>'}${a.mine ? '' : `<button class="bp-btn" data-back data-key="back"></button>`}<button class="bp-btn" data-out data-key="out">${a.mine ? 'Take it out' : a.out ? 'Count it again' : 'Leave it out'}</button></div>
+        <div class="bp-do"><button class="bp-btn" data-ask data-key="ask">Make it ?</button>${a.mine ? '' : `<button class="bp-btn" data-back data-key="back"></button>`}<button class="bp-btn" data-out data-key="out">${a.mine ? 'Take it out' : a.out ? 'Count it again' : 'Leave it out'}</button></div>
         <button class="bp-x" data-close data-key="close" aria-label="Close">${icon('x')}</button>
       </div>`,
     );
@@ -647,11 +647,16 @@ function drawDock() {
   const label = a.goal ? 'what you’d need' : by != null ? 'on your grade' : !a.p ? 'extra credit' : a.v != null ? 'your real score' : a.mine ? 'not taken yet' : 'not graded yet';
   $('.bp-fx', dock).innerHTML = `<b class="${plainOne || !by ? 'same' : by < 0 ? 'down' : ''}">${plainOne ? share : signed(by)}</b><span>${label}</span>`;
   if (back) {
-    back.hidden = a.s == null || a.out || (a.v === a.s && !a.open);
+    back.hidden = a.s == null;
+    turnOff(back, a.out || (a.v === a.s && !a.open));
     back.textContent = `Back to ${plain(a.s ?? 0)}`;
   }
-  const open = $('[data-ask]', dock);
-  if (open) open.hidden = a.v == null;
+  turnOff($('[data-ask]', dock), a.out || a.v == null);
+}
+/** Grays a button out instead of hiding it, so the ones next to it stay put. The keyboard's place moves to the last one. */
+function turnOff(button, off) {
+  if (off && document.activeElement === button) $('[data-out]', button.parentNode).focus({ preventScroll: true });
+  button.disabled = off;
 }
 
 /* ---------- reach a grade ---------- */
