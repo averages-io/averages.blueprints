@@ -628,6 +628,16 @@ for (const [width, height] of [
   await p.context().close();
 }
 
+// ---------- the two bars on top are one grid ----------
+for (const width of [2560, 1720, 1366, 1240, 900, 601]) {
+  const p = await algebra({ ...quick, viewport: { width, height: Math.max(768, Math.round(width * 0.55)) } }),
+    apart = () => p.evaluate(() => Math.abs(document.querySelector('.bp-back').getBoundingClientRect().left - document.querySelector('#bp-nav').lastElementChild.getBoundingClientRect().left) < 0.5); // scrolling is rounded, by less than half a pixel
+  check(`${width} wide: the GPA starts right under the way back`, await apart());
+  await p.evaluate(() => (document.querySelector('#bp-nav').scrollLeft = 9999));
+  check('  also when the classes are scrolled', await apart());
+  await p.context().close();
+}
+
 // ---------- a browser that keeps nothing for sites ----------
 {
   const context = await browser.newContext(quick);

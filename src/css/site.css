@@ -222,6 +222,27 @@
     min-width: 84px;
   }
 }
+/* the way back and the GPA under it are one column: the line between them and the rest goes straight through both bars.
+   With more classes than fit, the GPA stays there and they slide under it */
+@media (min-width: 601px) {
+  /* both start at the same spot, so they can't be rounded apart when the page is scaled up: the line belongs to what's before */
+  .bp-top [data-picture] {
+    border-right: 1px solid var(--ink);
+  }
+  .bp-top .bp-back {
+    flex: none;
+    justify-content: center;
+    width: 176px;
+    border-left: 0;
+  }
+  .bp-nav > :last-child {
+    position: sticky;
+    right: 0;
+    flex: 0 0 176px;
+    background: var(--ink);
+    box-shadow: -1px 0 #41413c;
+  }
+}
 .bp-nav s {
   margin-right: 8px;
   color: #b9b9b1;
