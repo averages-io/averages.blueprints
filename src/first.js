@@ -25,6 +25,12 @@
   const back = given.get('back') || '';
   if (/^\/[a-z][a-z0-9-]*(\?[\w=&%.~+-]*)?(#[\w=&%.~+-]*)?$/i.test(back)) write('bp_back', back);
 
+  // the language picked in Averages.io, and whether names are translated too (js/words.js)
+  const LISTS = '%%WORDS%%'; // language: where its words are (scripts/build.mjs)
+  for (const [name, ok] of [['lang', /^(en|es|fr|pt|de|zh)$/], ['names', /^(here|api|off)$/]]) if (ok.test(given.get(name) || '')) write(`bp_${name}`, given.get(name));
+  const lang = given.get('lang') || read('bp_lang'),
+    names = given.get('names') || read('bp_names');
+
   const tz = encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
   /** The API's answer, or { error }. */
   const ask = async (path, init) => {
@@ -38,14 +44,19 @@
     }
   };
   const open = () => ask('open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass }) }),
-    grades = () => ask('grades', { headers: { Authorization: `Bearer ${read('bp_key')}` } });
+    grades = () => ask('grades', { headers: { Authorization: `Bearer ${read('bp_key')}` } }),
+    translate = (to, texts) => ask('translate', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${read('bp_key')}` }, body: JSON.stringify({ to, texts }) });
 
-  window.BP = { APP, read, write, grades, folded: false, first: null, wanted: given.get('class') || '' };
+  window.BP = { APP, read, write, grades, translate, folded: false, first: null, wanted: given.get('class') || '', lang: LISTS[lang] ? lang : 'en', names: names === 'off' ? '' : names, words: null };
   if (!pass && !read('bp_key')) {
     // opened from a bookmark: Averages.io sends them right back with a pass, or to averages.io/blueprints if they aren't signed in
     location.replace(`${APP}/auth/blueprints`);
     return;
   }
+  if (LISTS[lang])
+    window.BP.words = fetch(LISTS[lang])
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null);
   window.BP.first = pass ? open() : grades();
 
   const first = document.getElementById('first');

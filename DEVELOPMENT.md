@@ -26,6 +26,9 @@ port 8787, like the real API with `wrangler dev`, the grades come from there.
 | `src/index.html` | The page around it, and the few styles for the very first picture |
 | `src/first.js` | Runs before anything else: takes the pass out of the address, asks for the grades, draws the folded sheet |
 | `src/site.html` | The top bar and the empty places the rest is drawn into |
+| `src/js/words.js` | The page in the language picked in Averages.io: `T('{0} of {1}', 3, 20)` for our words, `N(name)` for class and assignment names |
+| `src/words/words.txt` | Every sentence, as `English\|es\|fr\|pt\|de\|zh`. The build stops when one is missing |
+| `src/words/school.txt` | Common class and assignment names. Keep it the same as `i18n/school.txt` in averages.io |
 | `src/js/grades.js` | The classes and all the math. Doesn't touch the page, so the tests can run it alone |
 | `src/js/load.js` | Turns the API's answer into classes, and looks for new grades when you come back |
 | `src/js/keep.js` | Saves what-ifs and plans in the browser |

@@ -15,7 +15,7 @@ const near = (a, b) => Math.abs(a - b) < 1e-6;
 
 /** The site's own files, with stand-ins for the few things of the page they mention. */
 function open(kept = {}) {
-  const code = ['grades', 'load', 'keep'].map(f => readFileSync(new URL(`../src/js/${f}.js`, import.meta.url), 'utf8')).join('\n');
+  const code = ['words', 'grades', 'load', 'keep'].map(f => readFileSync(new URL(`../src/js/${f}.js`, import.meta.url), 'utf8')).join('\n');
   const storage = { getItem: k => kept[k] ?? null, setItem: (k, v) => void (kept[k] = v), removeItem: k => void delete kept[k] };
   const nothing = () => {};
   return new Function(

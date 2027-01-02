@@ -698,6 +698,42 @@ for (const width of [2560, 1720, 1366, 1240, 900, 601]) {
 }
 
 {
+  // the language picked in Averages.io
+  const sent = () => api.calls.filter(c => c.path === '/blueprints/translate').length;
+  const before = sent(),
+    p = await open('/#pass=p&lang=es&names=off', quick);
+  await drawn(p);
+  check('Spanish: the page, and the top bar', [await p.evaluate(() => document.documentElement.lang), await text(p, '.bp-nav button'), await text(p, '[data-exit]')], ['es', 'Todas las clases', 'Volver a Averages.io']);
+  check('names stay as the teacher wrote them', [await text(p, '.bp-class h2'), sent() - before], ['Algebra 2', 0]);
+  await p.reload();
+  await drawn(p);
+  check('still Spanish after a reload', await text(p, '.bp-nav button'), 'Todas las clases');
+  await p.context().close();
+
+  const here = await open('/#pass=p&lang=zh&names=here', quick);
+  await drawn(here);
+  check('common names come from the list, nothing is sent', [await text(here, '.bp-class h2'), sent() - before], ['代数 2', 0]);
+  await here.context().close();
+
+  const q = await algebra(quick, '/#pass=p&lang=zh&names=api&class=' + api.answer.classes[0].id);
+  await q.waitForFunction(() => /«/.test(document.querySelector('#bp-groups').textContent));
+  const auth = api.calls.find(c => c.path === '/blueprints/translate');
+  check('the others from our server, with the key and no cookies', [auth.auth, auth.cookie, JSON.parse(auth.body).to], ['Bearer sample-key', '', 'zh']);
+  check('the address keeps the real name', q.url(), `${SITE}/algebra-2`);
+  const asked = sent();
+  await q.reload();
+  await drawn(q);
+  await q.waitForFunction(() => /«/.test(document.querySelector('#bp-groups').textContent));
+  check('not asked again after a reload', sent(), asked);
+  await q.context().close();
+
+  const en = await open('/#pass=p&lang=xx&names=api', quick);
+  await drawn(en);
+  check('a language we don’t have: English', await text(en, '.bp-nav button'), 'All classes');
+  await en.context().close();
+}
+
+{
   // what a chat app reads when someone shares the link: only the page and the picture, no scripts
   const page = await (await fetch(`${SITE}/`)).text(),
     tag = name => page.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`))?.[1];

@@ -6,8 +6,37 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url)),
   read = p => readFileSync(`${ROOT}src/${p}`, 'utf8');
 /** One after another: each file uses what the ones before it made. They share one scope, like one long file. */
-export const SCRIPTS = ['grades', 'logo', 'plot', 'site', 'picture', 'load', 'keep', 'fold', 'start'];
+export const SCRIPTS = ['words', 'grades', 'logo', 'plot', 'site', 'picture', 'load', 'keep', 'fold', 'start'];
 const STYLES = ['base', 'site', 'small', 'fold'];
+
+/** src/words/words.txt: "English|es|fr|pt|de|zh", one sentence a line. school.txt: the same for common names, with other spellings after a "/". */
+const LANGS = ['es', 'fr', 'pt', 'de', 'zh'];
+function wordLists(js) {
+  const rows = file =>
+    read(`words/${file}.txt`)
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map(line => {
+        const row = line.split('|');
+        if (row.length !== LANGS.length + 1 || row.some(t => !t.trim())) throw new Error(`${file}.txt needs six parts: ${line}`);
+        return row;
+      });
+  const words = rows('words'),
+    school = rows('school'),
+    had = new Set(words.map(([en]) => en)),
+    spots = t => (t.match(/\{\d\}/g) || []).sort().join();
+  for (const [en, ...rest] of words) for (const t of rest) if (spots(t) !== spots(en) && !/^(One|Add one)/.test(en)) throw new Error(`words.txt: {0} and {1} don't match: ${t}`);
+  for (const [, en] of js.matchAll(/\bT\('([^']+)'/g)) if (!had.has(en)) throw new Error(`words.txt doesn't have: ${en}`);
+  return Object.fromEntries(
+    LANGS.map((lang, n) => [
+      lang,
+      JSON.stringify({
+        words: Object.fromEntries(words.map(row => [row[0], row[n + 1]])),
+        school: Object.fromEntries(school.flatMap(row => row[0].split('/').map(en => [en.toLowerCase(), row[n + 1]]))),
+      }),
+    ]),
+  );
+}
 
 export function build(out = `${ROOT}dist/`) {
   rmSync(out, { recursive: true, force: true });
@@ -24,7 +53,16 @@ export function build(out = `${ROOT}dist/`) {
 
   const mark = new Function(`${read('js/logo.js')}; return MARK;`)(),
     whole = mark.A + mark.tri + mark.app,
-    first = read('first.js').trim();
+    lists = Object.fromEntries(
+      Object.entries(wordLists(js)).map(([lang, text]) => {
+        const name = `words.${lang}.${hash(text)}.json`;
+        writeFileSync(out + name, text);
+        return [lang, `/${name}`];
+      }),
+    ),
+    first = read('first.js')
+      .trim()
+      .replace("'%%WORDS%%'", () => JSON.stringify(lists));
   const parts = {
     '%%CSS%%': `/${cssName}`,
     '%%JS%%': `/${jsName}`,

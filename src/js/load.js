@@ -69,6 +69,7 @@ async function lookAgain() {
   restore(unpack(mine));
   past = [];
   future = [];
+  nameAll();
   const c = CLASSES.find(q => q.id === open);
   if (open && !c) return goTo(null);
   if (!c) return showHome();

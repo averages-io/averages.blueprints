@@ -1,0 +1,199 @@
+{0} of {1}|{0} de {1}|{0} sur {1}|{0} de {1}|{0} von {1}|{0} / {1}
+Next in {0}|Próxima en {0}|Prochaine en {0}|Próxima em {0}|Nächste in {0}|{0}的下一项
+Period {0}|Período {0}|Période {0}|Período {0}|Stunde {0}|第 {0} 节
+Your real grade|Tu nota real|Ta vraie note|Sua nota real|Deine echte Note|你的实际成绩
+No grade|Sin nota|Pas de note|Sem nota|Keine Note|没有成绩
+{0} what-if|{0} hipótesis|{0} hypothèse|{0} simulação|{0} Annahme|{0} 个假设
+{0} what-ifs|{0} hipótesis|{0} hypothèses|{0} simulações|{0} Annahmen|{0} 个假设
+{0} extra point|{0} punto extra|{0} point bonus|{0} ponto extra|{0} Zusatzpunkt|加 {0} 分
+{0} extra points|{0} puntos extra|{0} points bonus|{0} pontos extras|{0} Zusatzpunkte|加 {0} 分
+You added this|Lo añadiste tú|Ajouté par toi|Você adicionou|Von dir hinzugefügt|由你添加
+you added this|lo añadiste tú|ajouté par toi|você adicionou|von dir hinzugefügt|由你添加
+No due date|Sin fecha|Pas d’échéance|Sem prazo|Keine Frist|没有截止日期
+Graded|Calificado|Noté|Avaliado|Benotet|已评分
+Due {0}|Para el {0}|À rendre le {0}|Para {0}|Fällig am {0}|{0} 截止
+due {0}|para el {0}|à rendre le {0}|para {0}|fällig am {0}|{0} 截止
+of|de|sur|de|von|/
+of {0}|de {0}|sur {0}|de {0}|von {0}|/ {0}
+extra|extra|bonus|extra|extra|加分
+Real|Real|Réel|Real|Echt|实际
+Real {0}|Real {0}|Réel {0}|Real {0}|Echt {0}|实际 {0}
+What if. Really {0}, {1}|Hipótesis. En realidad {0}, {1}|Hypothèse. En réalité {0}, {1}|Simulação. Na verdade {0}, {1}|Annahme. In echt {0}, {1}|假设。实际为 {0}，{1}
+Really {0}, {1}|En realidad {0}, {1}|En réalité {0}, {1}|Na verdade {0}, {1}|In echt {0}, {1}|实际为 {0}，{1}
+really {0}|en realidad {0}|en réalité {0}|na verdade {0}|in echt {0}|实际 {0}
+A what-if, not a real report card|Una hipótesis, no un boletín real|Une hypothèse, pas un vrai bulletin|Uma simulação, não um boletim real|Eine Annahme, kein echtes Zeugnis|仅为假设，不是真实成绩单
+{0}% of your grade|{0}% de tu nota|{0}% de ta note|{0}% da sua nota|{0}% deiner Note|占成绩的 {0}%
+{0} avg|{0} prom.|{0} moy.|{0} méd.|Ø {0}|均 {0}
+{0} average|promedio {0}|moyenne {0}|média {0}|Durchschnitt {0}|平均 {0}
+What if|Hipótesis|Hypothèse|Simulação|Annahme|假设
+and {0} more|y {0} más|et {0} de plus|e mais {0}|und {0} weitere|还有 {0} 项
+not taken yet|aún sin hacer|pas encore passé|ainda não feita|noch nicht geschrieben|还没考
+Not taken yet, out of {0}|Aún sin hacer, sobre {0}|Pas encore passé, sur {0}|Ainda não feita, de {0}|Noch nicht geschrieben, von {0}|还没考，满分 {0}
+left out|excluido|exclu|excluída|ausgelassen|已排除
+Left out|Excluido|Exclu|Excluída|Ausgelassen|已排除
+Left out. It was {0}|Excluido. Era {0}|Exclu. C’était {0}|Excluída. Era {0}|Ausgelassen. Es war {0}|已排除。原为 {0}
+Your classes|Tus clases|Tes cours|Suas aulas|Deine Kurse|你的课程
+{0} classes, {1} GPA|{0} clases, GPA {1}|{0} cours, GPA {1}|{0} aulas, GPA {1}|{0} Kurse, GPA {1}|{0} 门课，GPA {1}
+overall|en total|au total|no geral|gesamt|总计
+The picture could not be saved.|No se pudo guardar la imagen.|L’image n’a pas pu être enregistrée.|Não foi possível salvar a imagem.|Das Bild konnte nicht gespeichert werden.|无法保存图片。
+Back to your real grades. Undo brings your what-ifs back.|De vuelta a tus notas reales. Deshacer recupera tus hipótesis.|Retour à tes vraies notes. Annuler ramène tes hypothèses.|De volta às notas reais. Desfazer traz as simulações de volta.|Zurück zu deinen echten Noten. Rückgängig holt die Annahmen zurück.|已恢复实际成绩。撤销可找回你的假设。
+All classes|Todas las clases|Tous les cours|Todas as aulas|Alle Kurse|所有课程
+Start over|Empezar de nuevo|Recommencer|Recomeçar|Neu anfangen|重新开始
+Nothing counts right now|Ahora no cuenta nada|Rien ne compte pour l’instant|Nada conta agora|Gerade zählt nichts|目前没有计入的分数
+Nothing counts right now.|Ahora no cuenta nada.|Rien ne compte pour l’instant.|Nada conta agora.|Gerade zählt nichts.|目前没有计入的分数。
+{0} from {1}|a {0} de {1}|à {0} de {1}|a {0} de {1}|{0} bis {1}|距 {1} 还差 {0}
+As high as it goes|Lo más alto posible|Le maximum possible|O máximo possível|Höher geht es nicht|已是最高
+How to read these|Cómo leer esto|Comment lire ceci|Como ler isto|So liest du das|如何看图
+Open a class and try things out. Nothing here changes a real grade.|Abre una clase y prueba. Nada de aquí cambia una nota real.|Ouvre un cours et fais des essais. Rien ici ne change une vraie note.|Abra uma aula e experimente. Nada aqui muda uma nota real.|Öffne einen Kurs und probier etwas aus. Nichts hier ändert eine echte Note.|打开一门课试试看。这里的任何操作都不会改变实际成绩。
+Every column is a score. The wider it is the more it counts, the taller it is the better it went. The black line is your grade. Solid blue is a what-if, dashed is not graded yet.|Cada columna es una nota. Cuanto más ancha, más cuenta; cuanto más alta, mejor salió. La línea negra es tu nota. Azul sólido es una hipótesis, con guiones aún no tiene nota.|Chaque colonne est un résultat. Plus elle est large, plus il compte ; plus elle est haute, meilleur il est. La ligne noire est ta note. Bleu plein : une hypothèse. Pointillés : pas encore noté.|Cada coluna é uma nota. Quanto mais larga, mais conta; quanto mais alta, melhor foi. A linha preta é sua nota. Azul cheio é uma simulação, tracejado ainda não foi avaliado.|Jede Säule ist ein Ergebnis. Je breiter, desto mehr zählt es, je höher, desto besser lief es. Die schwarze Linie ist deine Note. Volles Blau ist eine Annahme, gestrichelt ist noch nicht benotet.|每一列代表一个分数。越宽占比越大，越高成绩越好。黑线是你的成绩。实心蓝色为假设，虚线为还未评分。
+Taller:|Más alta:|Plus haut :|Mais alta:|Höher:|越高：
+better|mejor|meilleur|melhor|besseres|成绩
+score|nota|résultat|nota|Ergebnis|越好
+Wider: counts more|Más ancha: cuenta más|Plus large : compte plus|Mais larga: conta mais|Breiter: zählt mehr|越宽：占比越大
+Your grade|Tu nota|Ta note|Sua nota|Deine Note|你的成绩
+What|¿Y|Et|E|Was|假
+if|si?|si ?|se?|wenn|设
+Not|Aún|Pas|Ainda|Noch|还没
+yet|no|noté|não|offen|评分
+Your scores|Tus notas|Tes résultats|Suas notas|Deine Ergebnisse|你的分数
+Reach a grade|Alcanzar una nota|Atteindre une note|Alcançar uma nota|Eine Note erreichen|达到目标成绩
+Still coming up|Aún por venir|Encore à venir|Ainda por vir|Kommt noch|接下来还有
+Show lower grades|Mostrar notas más bajas|Afficher les notes plus basses|Mostrar notas mais baixas|Niedrigere Noten zeigen|显示较低等级
+Lined-out grades can’t be reached with what’s coming up. Press one to see what would help.|Las notas tachadas no se alcanzan con lo que queda. Pulsa una para ver qué ayudaría.|Les notes barrées sont hors d’atteinte avec ce qui reste. Appuie sur l’une d’elles pour voir ce qui aiderait.|As notas riscadas não dá para alcançar com o que falta. Toque em uma para ver o que ajudaria.|Durchgestrichene Noten sind mit dem, was noch kommt, nicht erreichbar. Klick eine an, um zu sehen, was helfen würde.|划掉的等级靠剩余作业无法达到。点击可查看怎样才有帮助。
+Where your points went|Dónde se fueron tus puntos|Où sont passés tes points|Para onde foram seus pontos|Wo deine Punkte geblieben sind|你在哪里丢了分
+{0} so far|{0} hasta ahora|{0} jusqu’ici|{0} até agora|{0} bisher|{0}至今
+Every score|Todas las notas|Tous les résultats|Todas as notas|Alle Ergebnisse|所有分数
+{0}, one column for every score. Left and right pick a score, up and down change it.|{0}, una columna por cada nota. Izquierda y derecha eligen una nota, arriba y abajo la cambian.|{0}, une colonne par résultat. Gauche et droite choisissent un résultat, haut et bas le modifient.|{0}, uma coluna para cada nota. Esquerda e direita escolhem uma nota, cima e baixo mudam.|{0}, eine Säule pro Ergebnis. Links und rechts wählen ein Ergebnis, hoch und runter ändern es.|{0}，每个分数一列。左右键选择分数，上下键修改。
+Show everything|Mostrar todo|Tout afficher|Mostrar tudo|Alles zeigen|显示全部
+Nothing counted|Nada contado|Rien compté|Nada contado|Nichts gezählt|没有计入
+Nothing graded yet|Aún nada calificado|Rien de noté|Nada avaliado ainda|Noch nichts benotet|还没有评分
+Nothing graded yet.|Aún no hay nada calificado.|Rien de noté pour l’instant.|Nada avaliado ainda.|Noch nichts benotet.|还没有评分。
+{0}. Your grade: {1}|{0}. Tu nota: {1}|{0}. Ta note : {1}|{0}. Sua nota: {1}|{0}. Deine Note: {1}|{0}。你的成绩：{1}
+Click to put {0} back|Haz clic para volver a poner {0}|Clique pour remettre {0}|Clique para voltar a {0}|Klick, um {0} zurückzuholen|点击恢复为 {0}
+Already a ?|Ya es un ?|Déjà un ?|Já é um ?|Schon ein ?|已经是 ?
+Click to make it a ?|Haz clic para ponerle ?|Clique pour mettre ?|Clique para virar ?|Klick, um ? daraus zu machen|点击改为 ?
+{0} score. Click to look closer.|{0} nota. Haz clic para ver de cerca.|{0} résultat. Clique pour voir de plus près.|{0} nota. Clique para ver de perto.|{0} Ergebnis. Klick für eine nähere Ansicht.|{0} 个分数，点击放大查看。
+{0} scores. Click to look closer.|{0} notas. Haz clic para ver de cerca.|{0} résultats. Clique pour voir de plus près.|{0} notas. Clique para ver de perto.|{0} Ergebnisse. Klick für eine nähere Ansicht.|{0} 个分数，点击放大查看。
+{0}. Real score: {1}|{0}. Nota real: {1}|{0}. Vrai résultat : {1}|{0}. Nota real: {1}|{0}. Echtes Ergebnis: {1}|{0}。实际分数：{1}
+{0}. What you’d need|{0}. Lo que necesitarías|{0}. Ce qu’il te faudrait|{0}. O que você precisaria|{0}. Das bräuchtest du|{0}。你需要的分数
+what you’d need|lo que necesitarías|ce qu’il te faudrait|o que você precisaria|das bräuchtest du|你需要的分数
+You made this a ?|Le pusiste un ?|Tu as mis un ?|Você pôs um ?|Du hast ? daraus gemacht|你已改为 ?
+Extra credit|Puntos extra|Points bonus|Pontos extras|Zusatzpunkte|加分项
+extra credit|puntos extra|points bonus|pontos extras|Zusatzpunkte|加分项
+Extra credit. Type the points you’d get|Puntos extra. Escribe los que sacarías|Points bonus. Tape ceux que tu aurais|Pontos extras. Digite quantos você ganharia|Zusatzpunkte. Gib ein, wie viele du bekämst|加分项。输入你会得到的分数
+Not graded yet|Aún sin nota|Pas encore noté|Ainda sem nota|Noch nicht benotet|还未评分
+not graded yet|aún sin nota|pas encore noté|ainda sem nota|noch nicht benotet|还未评分
+Not graded yet, due {0}|Aún sin nota, para el {0}|Pas encore noté, à rendre le {0}|Ainda sem nota, para {0}|Noch nicht benotet, fällig am {0}|还未评分，{0} 截止
+{0}. Dropped, so it doesn’t count|{0}. Descartada, así que no cuenta|{0}. Retiré, donc il ne compte pas|{0}. Descartada, então não conta|{0}. Gestrichen, zählt also nicht|{0}。已被去掉，不计入
+Empty|Vacío|Vide|Vazio|Leer|空
+empty|vacío|vide|vazio|leer|空
+Tap a column to change its score.|Toca una columna para cambiar su nota.|Touche une colonne pour changer son résultat.|Toque em uma coluna para mudar a nota.|Tipp auf eine Säule, um ihr Ergebnis zu ändern.|点按一列即可修改分数。
+Pull a column, click it to type, or Shift+click to make it a ?.|Arrastra una columna, haz clic para escribir o Shift+clic para ponerle ?.|Tire une colonne, clique pour taper, ou Maj+clic pour mettre ?.|Puxe uma coluna, clique para digitar ou Shift+clique para virar ?.|Zieh eine Säule, klick zum Tippen, oder Shift+Klick für ein ?.|拖动一列，点击可输入，Shift+点击改为 ?。
+Colors|Colores|Couleurs|Cores|Farben|颜色
+Points you gave up|Puntos perdidos|Points perdus|Pontos perdidos|Verlorene Punkte|丢掉的分
+The score before this one|La nota anterior|Le résultat précédent|A nota anterior|Das vorige Ergebnis|上一个分数
+The next score|La nota siguiente|Le résultat suivant|A próxima nota|Das nächste Ergebnis|下一个分数
+not counted|no cuenta|non compté|não conta|nicht gezählt|不计入
+One point less|Un punto menos|Un point de moins|Um ponto a menos|Ein Punkt weniger|减一分
+One point more|Un punto más|Un point de plus|Um ponto a mais|Ein Punkt mehr|加一分
+Score|Nota|Résultat|Nota|Ergebnis|分数
+Out of how many points|Sobre cuántos puntos|Sur combien de points|De quantos pontos|Von wie vielen Punkten|满分多少
+Make it ?|Poner ?|Mettre ?|Virar ?|Auf ? setzen|改为 ?
+Take it out|Quitarla|La retirer|Remover|Entfernen|移除
+Count it again|Volver a contarla|Recompter|Contar de novo|Wieder zählen|重新计入
+Leave it out|Excluirla|Exclure|Excluir|Auslassen|排除
+Close|Cerrar|Fermer|Fechar|Schließen|关闭
+on your grade|en tu nota|sur ta note|na sua nota|auf deine Note|对成绩的影响
+your real score|tu nota real|ton vrai résultat|sua nota real|dein echtes Ergebnis|你的实际分数
+Back to {0}|Volver a {0}|Revenir à {0}|Voltar a {0}|Zurück auf {0}|恢复为 {0}
+One less in {0}|Una menos en {0}|Un de moins dans {0}|Uma a menos em {0}|Eins weniger in {0}|{0}减少一项
+One more in {0}|Una más en {0}|Un de plus dans {0}|Uma a mais em {0}|Eins mehr in {0}|{0}增加一项
+What you’d need on {0}:|Lo que necesitarías en {0}:|Ce qu’il te faudrait à {0} :|O que você precisaria em {0}:|Was du bei {0} bräuchtest:|你在 {0} 中需要拿到：
+both|las dos|les deux|ambas|beiden|两项
+each of these {0}|cada una de estas {0}|chacun de ces {0}|cada uma destas {0}|jedem dieser {0}|这 {0} 项的每一项
+What you’d need on <b>each of the {0}</b> still coming up:|Lo que necesitarías en <b>cada una de las {0}</b> que quedan:|Ce qu’il te faudrait à <b>chacun des {0}</b> à venir :|O que você precisaria em <b>cada uma das {0}</b> que faltam:|Was du bei <b>jedem der {0}</b> noch bräuchtest:|接下来的 {0} 项中，你<b>每一项</b>需要拿到：
+You filled in everything that’s coming up yourself. <span>Empty one to see what you’d need on it.</span>|Ya llenaste todo lo que queda. <span>Vacía una para ver lo que necesitarías.</span>|Tu as rempli tout ce qui reste. <span>Vide une case pour voir ce qu’il te faudrait.</span>|Você já preencheu tudo o que falta. <span>Esvazie uma para ver o que precisaria.</span>|Du hast alles, was noch kommt, selbst ausgefüllt. <span>Leer ein Feld, um zu sehen, was du bräuchtest.</span>|接下来的你都已填好。<span>清空一项即可查看需要多少分。</span>
+You left everything out, so there’s no grade. <span>Count a score again and this fills back in.</span>|Excluiste todo, así que no hay nota. <span>Vuelve a contar una y esto se llena.</span>|Tu as tout exclu, donc il n’y a pas de note. <span>Recompte un résultat et ceci se remplit.</span>|Você excluiu tudo, então não há nota. <span>Conte uma de novo e isto volta.</span>|Du hast alles ausgelassen, darum gibt es keine Note. <span>Zähl ein Ergebnis wieder mit, dann füllt sich das hier.</span>|你排除了所有分数，所以没有成绩。<span>重新计入一项即可恢复。</span>
+Nothing left to grade, so {0} it is. <span>Is more coming up? Add it above.</span>|No queda nada por calificar: es {0}. <span>¿Falta algo más? Añádelo arriba.</span>|Plus rien à noter, donc ce sera {0}. <span>Il reste autre chose ? Ajoute-le au-dessus.</span>|Não falta avaliar nada, então é {0}. <span>Vem mais? Adicione acima.</span>|Nichts mehr zu benoten, es bleibt bei {0}. <span>Kommt noch etwas? Füg es oben hinzu.</span>|没有剩余的评分，成绩就是 {0}。<span>还有其他作业？在上方添加。</span>
+now|ahora|actuel|agora|jetzt|当前
+Safe, even with zeros|A salvo, aun con ceros|Assuré, même avec des zéros|Garantido, mesmo com zeros|Sicher, auch mit Nullen|即使全是零分也稳妥
+or better, even with zeros|o más, aun con ceros|ou mieux, même avec des zéros|ou mais, mesmo com zeros|oder besser, auch mit Nullen|或更高，即使全是零分
+Yours|Tuya|À toi|Sua|Deine|已拿到
+can’t reach|no alcanza|hors d’atteinte|não dá|unerreichbar|无法达到
+can’t be reached|no se puede alcanzar|hors d’atteinte|não dá para alcançar|nicht erreichbar|无法达到
+{0} can’t be reached|{0} no se puede alcanzar|{0} est hors d’atteinte|{0} não dá para alcançar|{0} ist nicht erreichbar|无法达到 {0}
+you’d need {0}|necesitarías {0}|il te faudrait {0}|você precisaria de {0}|du bräuchtest {0}|你需要 {0}
+{0} you added in {1}|{0} que añadiste en {1}|{0} ajoutés dans {1}|{0} que você adicionou em {1}|{0} von dir in {1}|你在 {1} 添加了 {0} 项
+{0} of {1} each|{0} de {1} cada una|{0} sur {1} chacun|{0} de {1} cada|je {0} von {1}|每项 {0} / {1}
+With full marks on it you’d get {0}.|Con la nota máxima sacarías {0}.|Avec le maximum, tu aurais {0}.|Com nota máxima você ficaria com {0}.|Mit voller Punktzahl hättest du {0}.|拿满分可得 {0}。
+With full marks on all of them you’d get {0}.|Con la nota máxima en todas sacarías {0}.|Avec le maximum partout, tu aurais {0}.|Com nota máxima em todas você ficaria com {0}.|Mit voller Punktzahl bei allen hättest du {0}.|全部满分可得 {0}。
+Your grade is {0}.|Tu nota es {0}.|Ta note est {0}.|Sua nota é {0}.|Deine Note ist {0}.|你的成绩是 {0}。
+Not even five more perfect scores would get you there.|Ni cinco notas perfectas más te llevarían ahí.|Même cinq résultats parfaits de plus n’y suffiraient pas.|Nem mais cinco notas perfeitas levariam você até lá.|Nicht einmal fünf weitere perfekte Ergebnisse würden reichen.|即使再拿五个满分也达不到。
+One more in {1} could bring {2} back.|Una más en {1} podría recuperar {2}.|Un de plus dans {1} pourrait ramener {2}.|Mais uma em {1} poderia trazer {2} de volta.|Eins mehr in {1} könnte {2} zurückbringen.|在 {1} 中再加一项就可能重新达到 {2}。
+{0} more in {1} could bring {2} back.|{0} más en {1} podrían recuperar {2}.|{0} de plus dans {1} pourraient ramener {2}.|Mais {0} em {1} poderiam trazer {2} de volta.|{0} mehr in {1} könnten {2} zurückbringen.|在 {1} 中再加 {0} 项就可能重新达到 {2}。
+Add one to {1}|Añadir una a {1}|Ajouter un à {1}|Adicionar uma a {1}|Eins zu {1} hinzufügen|在 {1} 中添加一项
+Add {0} to {1}|Añadir {0} a {1}|Ajouter {0} à {1}|Adicionar {0} a {1}|{0} zu {1} hinzufügen|添加 {0} 项到 {1}
+Showing what you’d need for {0}|Mostrando lo que necesitarías para {0}|Voici ce qu’il te faudrait pour {0}|Mostrando o que você precisaria para {0}|Das bräuchtest du für {0}|显示达到 {0} 所需的分数
+Cleared|Borrado|Effacé|Limpo|Gelöscht|已清除
+Nowhere. You have every point there is.|A ninguna parte. Tienes todos los puntos.|Nulle part. Tu as tous les points.|Para lugar nenhum. Você tem todos os pontos.|Nirgends. Du hast alle Punkte.|没有丢分，你拿到了全部分数。
+The {0} between you and 100%.|Los {0} que te separan del 100%.|Les {0} qui te séparent de 100%.|Os {0} entre você e 100%.|Die {0} zwischen dir und 100%.|你与 100% 之间的 {0} 分。
+Extra credit gave {0} back.|Los puntos extra devolvieron {0}.|Les points bonus en ont rendu {0}.|Os pontos extras devolveram {0}.|Zusatzpunkte brachten {0} zurück.|加分项补回了 {0}。
+You’re at 100% or more, even with these.|Estás en 100% o más, aun con estas.|Tu es à 100% ou plus, même avec ça.|Você está com 100% ou mais, mesmo com estas.|Du bist bei 100% oder mehr, auch mit diesen.|即使有这些，你也达到了 100% 或以上。
+One other|Otra más|Un autre|Outra|Ein weiteres|另外一项
+{0} others|Otras {0}|{0} autres|Outras {0}|{0} weitere|另外 {0} 项
+Rules your teacher set|Reglas de tu profesor|Règles de ton prof|Regras do seu professor|Regeln deiner Lehrkraft|老师设定的规则
+Your real grade hasn’t moved.|Tu nota real no se ha movido.|Ta vraie note n’a pas bougé.|Sua nota real não mudou.|Deine echte Note hat sich nicht bewegt.|你的实际成绩没有变化。
+Your real grade went between {0} and {1}.|Tu nota real estuvo entre {0} y {1}.|Ta vraie note a varié entre {0} et {1}.|Sua nota real ficou entre {0} e {1}.|Deine echte Note lag zwischen {0} und {1}.|你的实际成绩在 {0} 到 {1} 之间。
+Your real grade from {0} to {1}: from {2} to {3}|Tu nota real del {0} al {1}: de {2} a {3}|Ta vraie note du {0} au {1} : de {2} à {3}|Sua nota real de {0} a {1}: de {2} para {3}|Deine echte Note vom {0} bis {1}: von {2} auf {3}|从 {0} 到 {1} 的实际成绩：{2} 到 {3}
+Find a score|Buscar una nota|Trouver un résultat|Encontrar uma nota|Ergebnis finden|查找分数
+lowest score dropped|se descarta la más baja|le plus bas est retiré|a mais baixa é descartada|schlechtestes gestrichen|去掉最低分
+lowest {0} dropped|se descartan las {0} más bajas|les {0} plus bas sont retirés|as {0} mais baixas são descartadas|die {0} schlechtesten gestrichen|去掉最低的 {0} 个
+Add a score|Añadir una nota|Ajouter un résultat|Adicionar uma nota|Ergebnis hinzufügen|添加分数
+Nothing here yet.|Aún no hay nada.|Rien ici pour l’instant.|Nada aqui ainda.|Noch nichts hier.|这里还没有内容。
+Show all {0}|Mostrar las {0}|Afficher les {0}|Mostrar todas as {0}|Alle {0} zeigen|显示全部 {0} 个
+Nothing called “{0}” in {1}.|No hay nada llamado “{0}” en {1}.|Rien ne s’appelle « {0} » dans {1}.|Nada chamado “{0}” em {1}.|Nichts namens „{0}“ in {1}.|{1} 中没有名为“{0}”的项目。
+Take out {0}|Quitar {0}|Retirer {0}|Remover {0}|{0} entfernen|移除 {0}
+Back to the real score|Volver a la nota real|Revenir au vrai résultat|Voltar à nota real|Zurück zum echten Ergebnis|恢复实际分数
+Score for {0}|Nota de {0}|Résultat de {0}|Nota de {0}|Ergebnis für {0}|{0}的分数
+Plan {0}|Plan {0}|Plan {0}|Plano {0}|Plan {0}|方案 {0}
+Plans|Planes|Plans|Planos|Pläne|方案
+Your real grades|Tus notas reales|Tes vraies notes|Suas notas reais|Deine echten Noten|你的实际成绩
+Save your what-ifs, try something else, then flip between them.|Guarda tus hipótesis, prueba otra cosa y cambia entre ellas.|Enregistre tes hypothèses, essaie autre chose, puis passe de l’une à l’autre.|Salve suas simulações, tente outra coisa e alterne entre elas.|Speicher deine Annahmen, probier etwas anderes und wechsle zwischen ihnen.|保存你的假设，再试试别的，然后随时切换比较。
+Showing|Se muestra|Affiché|Exibindo|Angezeigt|显示中
+Show|Mostrar|Afficher|Mostrar|Zeigen|显示
+Delete {0}|Eliminar {0}|Supprimer {0}|Excluir {0}|{0} löschen|删除 {0}
+Save what I have now|Guardar lo que tengo ahora|Enregistrer l’état actuel|Salvar o que tenho agora|Aktuellen Stand speichern|保存当前内容
+Added {0}|Se añadió {0}|{0} ajouté|{0} adicionada|{0} hinzugefügt|已添加 {0}
+Nothing here changes a real grade or goes to Schoology. It’s all worked out from your scores on Averages.io.|Nada de aquí cambia una nota real ni va a Schoology. Todo se calcula con tus notas en Averages.io.|Rien ici ne change une vraie note ni ne va sur Schoology. Tout est calculé à partir de tes résultats sur Averages.io.|Nada aqui muda uma nota real nem vai para o Schoology. Tudo é calculado com suas notas no Averages.io.|Nichts hier ändert eine echte Note oder geht an Schoology. Alles wird aus deinen Ergebnissen auf Averages.io berechnet.|这里的任何操作都不会改变实际成绩，也不会发送到 Schoology。全部根据你在 Averages.io 上的分数计算。
+Legal|Legal|Mentions légales|Jurídico|Rechtliches|法律信息
+Privacy|Privacidad|Confidentialité|Privacidade|Datenschutz|隐私
+Terms|Términos|Conditions|Termos|Nutzung|条款
+Your data|Tus datos|Tes données|Seus dados|Deine Daten|你的数据
+Try again|Intentar de nuevo|Réessayer|Tentar de novo|Erneut versuchen|重试
+Back to Averages.io|Volver a Averages.io|Retour à Averages.io|Voltar ao Averages.io|Zurück zu Averages.io|返回 Averages.io
+Back|Volver|Retour|Voltar|Zurück|返回
+to Averages.io|a Averages.io|à Averages.io|ao Averages.io|zu Averages.io|Averages.io
+Blueprints, all classes|Blueprints, todas las clases|Blueprints, tous les cours|Blueprints, todas as aulas|Blueprints, alle Kurse|Blueprints，所有课程
+Undo|Deshacer|Annuler|Desfazer|Rückgängig|撤销
+Redo|Rehacer|Rétablir|Refazer|Wiederholen|重做
+Undo (Ctrl+Z)|Deshacer (Ctrl+Z)|Annuler (Ctrl+Z)|Desfazer (Ctrl+Z)|Rückgängig (Strg+Z)|撤销 (Ctrl+Z)
+Redo (Ctrl+Shift+Z)|Rehacer (Ctrl+Shift+Z)|Rétablir (Ctrl+Maj+Z)|Refazer (Ctrl+Shift+Z)|Wiederholen (Strg+Umschalt+Z)|重做 (Ctrl+Shift+Z)
+Undo (⌘Z)|Deshacer (⌘Z)|Annuler (⌘Z)|Desfazer (⌘Z)|Rückgängig (⌘Z)|撤销 (⌘Z)
+Redo (⇧⌘Z)|Rehacer (⇧⌘Z)|Rétablir (⇧⌘Z)|Refazer (⇧⌘Z)|Wiederholen (⇧⌘Z)|重做 (⇧⌘Z)
+Save as picture|Guardar como imagen|Enregistrer en image|Salvar como imagem|Als Bild speichern|保存为图片
+Classes|Clases|Cours|Aulas|Kurse|课程
+Getting your grades|Obteniendo tus notas|Récupération de tes notes|Buscando suas notas|Deine Noten werden geholt|正在获取你的成绩
+You’re offline|No tienes conexión|Tu es hors ligne|Você está offline|Du bist offline|你已离线
+Blueprints needs the internet to get your grades.|Blueprints necesita internet para obtener tus notas.|Blueprints a besoin d’internet pour récupérer tes notes.|O Blueprints precisa de internet para buscar suas notas.|Blueprints braucht das Internet, um deine Noten zu holen.|Blueprints 需要联网才能获取你的成绩。
+Schoology isn’t answering|Schoology no responde|Schoology ne répond pas|O Schoology não responde|Schoology antwortet nicht|Schoology 没有响应
+Your grades come straight from Schoology, and it can’t give them right now.|Tus notas vienen directamente de Schoology y ahora no puede darlas.|Tes notes viennent directement de Schoology, qui ne peut pas les donner pour l’instant.|Suas notas vêm direto do Schoology, e ele não consegue enviá-las agora.|Deine Noten kommen direkt aus Schoology, und gerade kann es sie nicht liefern.|你的成绩直接来自 Schoology，而它目前无法提供。
+One moment|Un momento|Un instant|Um momento|Einen Moment|请稍等
+That was a lot of tries. Wait a minute and try again.|Fueron muchos intentos. Espera un minuto e inténtalo de nuevo.|Ça fait beaucoup d’essais. Attends une minute et réessaie.|Foram muitas tentativas. Espere um minuto e tente de novo.|Das waren viele Versuche. Warte eine Minute und versuch es noch mal.|尝试次数太多，请等一分钟再试。
+Blueprints is off right now|Blueprints está desactivado|Blueprints est désactivé|O Blueprints está desativado|Blueprints ist gerade aus|Blueprints 目前已关闭
+It isn’t turned on for your school.|No está activado para tu escuela.|Il n’est pas activé pour ton école.|Não está ativado para sua escola.|Es ist für deine Schule nicht eingeschaltet.|你的学校尚未开启此功能。
+Not in Incognito|No en Incógnito|Pas en navigation privée|Não no modo Anônimo|Nicht in Inkognito|无痕模式下不可用
+Blueprints needs Classic mode. You can switch in Averages.io, in Settings.|Blueprints necesita el modo Clásico. Puedes cambiarlo en los Ajustes de Averages.io.|Blueprints a besoin du mode Classique. Tu peux changer dans les Réglages d’Averages.io.|O Blueprints precisa do modo Clássico. Mude nas Configurações do Averages.io.|Blueprints braucht den Classic-Modus. Umschalten kannst du in den Einstellungen von Averages.io.|Blueprints 需要经典模式，可在 Averages.io 的设置中切换。
+No classes yet|Aún no hay clases|Pas encore de cours|Nenhuma aula ainda|Noch keine Kurse|还没有课程
+Once Schoology lists your classes, they show up here.|Cuando Schoology muestre tus clases, aparecerán aquí.|Dès que Schoology liste tes cours, ils s’affichent ici.|Quando o Schoology listar suas aulas, elas aparecem aqui.|Sobald Schoology deine Kurse zeigt, erscheinen sie hier.|Schoology 列出你的课程后会显示在这里。
+That didn’t work|No funcionó|Ça n’a pas marché|Não funcionou|Das hat nicht geklappt|出错了
+Something went wrong while getting your grades.|Algo salió mal al obtener tus notas.|Un problème est survenu en récupérant tes notes.|Algo deu errado ao buscar suas notas.|Beim Holen deiner Noten ist etwas schiefgelaufen.|获取成绩时出错。

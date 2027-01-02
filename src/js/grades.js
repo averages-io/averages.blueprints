@@ -21,11 +21,13 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 function dayName(ms, now = Date.now()) {
   if (!ms) return '';
   const t = new Date(ms),
-    d = `${MONTHS[t.getMonth()]} ${t.getDate()}${Math.abs(now - ms) > 320 * 864e5 ? `, ${t.getFullYear()}` : ''}`;
+    old = Math.abs(now - ms) > 320 * 864e5,
+    d = LOCALE ? t.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', ...(old && { year: 'numeric' }) }) : `${MONTHS[t.getMonth()]} ${t.getDate()}${old ? `, ${t.getFullYear()}` : ''}`;
   DAYS.set(d, new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime());
   return d;
 }
 const dayOf = d => DAYS.get(d) ?? 0;
+const monthOf = d => (LOCALE ? new Date(dayOf(d)).toLocaleDateString(LOCALE, { month: 'short' }) : d.slice(0, 3));
 
 /* ---------- the grade ---------- */
 const CUTS = [
@@ -234,7 +236,7 @@ function usualPoints(k) {
 function addTo(k) {
   // the first name that's free: one in the middle can have been taken out
   const used = new Set(k.a.map(a => a.t)),
-    name = n => `Next in ${k.n}${n > 1 ? ` (${n})` : ''}`;
+    name = n => T('Next in {0}', N(k.n)) + (n > 1 ? ` (${n})` : '');
   let n = 1;
   while (used.has(name(n))) n++;
   const a = ready({ t: name(n), s: null, p: usualPoints(k), d: '', mine: true });
@@ -274,7 +276,9 @@ function restore(text) {
 /* ---------- words ---------- */
 const gpaText = real => (gpa(real) == null ? '–' : gpa(real).toFixed(2));
 /** "Period 1, Quarter 2", as much of it as Schoology says. */
-const whereOf = c => [c.per && `Period ${c.per}`, TERM].filter(Boolean).join(', ') || 'Your real grade';
+const whereOf = c => [c.per && T('Period {0}', c.per), termName()].filter(Boolean).join(', ') || T('Your real grade');
+/** "Quarter 2" is one of our own words, so it's always in your language. */
+const termName = () => (LOCALE && schoolName(TERM)) || N(TERM);
 /** The first of every month between two days, for the scale under a chart. */
 function monthsBetween(from, to) {
   const out = [],
@@ -289,15 +293,16 @@ function monthsBetween(from, to) {
 const MINUS = '\u2212',
   ARROW = '\u2192';
 const nice = l => l.replace('-', MINUS);
-const pct = n => (n == null ? 'No grade' : `${round1(n).toFixed(1)}%`);
+const pct = n => (n == null ? T('No grade') : `${round1(n).toFixed(1)}%`);
 const plain = n => String(+(+n).toFixed(2));
 const signed = d => {
   const r = round1(Math.abs(d));
   return (r === 0 ? '' : d > 0 ? '+' : MINUS) + r.toFixed(1);
 };
-const aOr = l => (/^[AF]/.test(l) ? 'an ' : 'a ') + nice(l);
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** "an A", "a B". Only English has that little word here. */
+const aOr = l => (LOCALE ? '' : /^[AF]/.test(l) ? 'an ' : 'a ') + nice(l);
+const whatIfCount = n => count(n, '{0} what-if', '{0} what-ifs');
 const esc = s => String(s).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
 /** "12 of 20", or "5 extra points". */
-const inPoints = (a, v = a.v) => (a.p ? `${plain(v)} of ${plain(a.p)}` : `${plain(v)} extra ${v === 1 ? 'point' : 'points'}`);
-const whenOf = a => (a.mine ? 'You added this' : !a.d ? (a.s == null ? 'No due date' : 'Graded') : a.s == null ? `Due ${a.d}` : a.d);
+const inPoints = (a, v = a.v) => (a.p ? T('{0} of {1}', plain(v), plain(a.p)) : T(v === 1 ? '{0} extra point' : '{0} extra points', plain(v)));
+const whenOf = a => (a.mine ? T('You added this') : !a.d ? T(a.s == null ? 'No due date' : 'Graded') : a.s == null ? T('Due {0}', a.d) : a.d);

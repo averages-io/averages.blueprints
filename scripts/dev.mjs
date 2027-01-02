@@ -10,7 +10,7 @@ import { build } from './build.mjs';
 import { sample } from '../test/sample.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.json': 'application/json' };
 
 /** The files the way Cloudflare serves them: with the headers, and index.html for every address that isn't a file. */
 export function serveSite(port, { rebuild = false, api = 'http://localhost:8787' } = {}) {
@@ -28,7 +28,7 @@ export function serveSite(port, { rebuild = false, api = 'http://localhost:8787'
     r.end(readFileSync(found));
   }).listen(port);
 }
-/** The two answers of the API that this site asks for. `answer` can be swapped while it runs. */
+/** The answers of the API that this site asks for. `answer` can be swapped while it runs. */
 export function serveApi(port, state, site = 'http://localhost:8790') {
   return createServer(async (q, r) => {
     const cors = { 'Access-Control-Allow-Origin': site, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
@@ -42,6 +42,7 @@ export function serveApi(port, state, site = 'http://localhost:8790') {
     if (state.error) return send(state.error[0], { error: state.error[1] });
     if (path === '/blueprints/open') return send(200, { key: 'sample-key', ...state.answer });
     if (path === '/blueprints/grades') return q.headers.authorization === 'Bearer sample-key' ? send(200, state.answer) : send(401, { error: 'expired' });
+    if (path === '/blueprints/translate') return send(200, { texts: JSON.parse(text).texts.map(t => `«${t}»`) });
     send(404, { error: 'not_found' });
   }).listen(port);
 }

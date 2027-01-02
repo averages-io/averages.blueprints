@@ -3,7 +3,7 @@
 const atAddress = () => CLASSES.find(c => c.slug === location.pathname.slice(1)) || null;
 function address(replace) {
   const path = ui.c ? `/${ui.c.slug}` : '/';
-  document.title = `${ui.c ? `${ui.c.n} · ` : ''}Blueprints`;
+  document.title = `${ui.c ? `${N(ui.c.n)} · ` : ''}Blueprints`;
   if (path !== location.pathname) history[replace ? 'replaceState' : 'pushState'](null, '', path);
 }
 onPage = () => address();
@@ -25,8 +25,19 @@ const SORRY = {
 function sorry(error) {
   const [title, text, again] = SORRY[error] || SORRY.other;
   site.classList.add('sorry');
-  view.innerHTML = `<div class="bp-head"><div><h1>${title}</h1><p>${text}</p><p class="bp-sorry">${again ? '<button class="bp-btn blue" data-again>Try again</button>' : ''}<button class="bp-btn" data-exit>Back to Averages.io</button></p></div></div>${foot()}`;
+  view.innerHTML = `<div class="bp-head"><div><h1>${T(title)}</h1><p>${T(text)}</p><p class="bp-sorry">${again ? '<button class="bp-btn blue" data-again>' + T('Try again') + '</button>' : ''}<button class="bp-btn" data-exit>${T('Back to Averages.io')}</button></p></div></div>${foot()}`;
   $('[data-again]')?.addEventListener('click', () => location.reload());
+}
+
+const nameAll = () => translateNames([TERM, ...CLASSES.flatMap(c => [c.n, ...c.cats.flatMap(k => [k.n, ...k.a.filter(a => !a.mine).map(a => a.t)])])], newNames);
+/** Names came in: everything that shows one is drawn again, and nothing else changes. */
+function newNames() {
+  if (drag || site.hidden) return;
+  document.title = `${ui.c ? `${N(ui.c.n)} · ` : ''}Blueprints`;
+  $('#bp-dock')?.removeAttribute('data-for');
+  if (ui.c) plot.canvas.setAttribute('aria-label', T('{0}, one column for every score. Left and right pick a score, up and down change it.', N(ui.c.n)));
+  refresh({ ms: 0 });
+  for (const m of minis) m.plot.redraw();
 }
 
 /* ---------- start ---------- */
@@ -36,8 +47,12 @@ if (/Mac/.test(navigator.platform)) {
 }
 (async () => {
   if (!window.BP.first) return; // on its way to Averages.io for a pass
+  wordsIn.then(() => {
+    for (const el of $$('#first p')) el.textContent = T(el.textContent);
+    dress(site);
+  });
   const slow = setTimeout(() => $('#first')?.classList.add('slow'), 900);
-  const [answer] = await Promise.all([window.BP.first, lettering]);
+  const [answer] = await Promise.all([window.BP.first, lettering, wordsIn]);
   clearTimeout(slow);
   if (needsPass(answer.error) && renew()) return;
   site.hidden = false;
@@ -50,6 +65,7 @@ if (/Mac/.test(navigator.platform)) {
     c ? showClass(c) : showHome();
     showInNav();
     address(true);
+    nameAll();
   }
   if (window.BP.folded) await arriveFolded();
   else $('#first')?.remove();

@@ -21,6 +21,19 @@ function fillRows(el, lines) {
   if (key && !el.contains(document.activeElement)) el.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
 
+/** How long a name is to look at: a Chinese character is about two letters wide. */
+const longOf = s => s.length + (s.match(/[\u3400-\u9fff]/g) || []).length;
+/** The words in site.html, which are in the page before the list is. */
+function dress(el) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode,
+      en = n.data.trim();
+    if (WORDS[en] != null) n.data = n.data.replace(en, () => T(en)); // the space in front stays
+  }
+  for (const q of $$('[aria-label], [title]', el)) for (const a of ['aria-label', 'title']) if (q.hasAttribute(a)) q.setAttribute(a, T(q.getAttribute(a)));
+}
+
 /* ---------- what you're looking at ---------- */
 const site = $('#site'),
   view = $('#view');
@@ -132,7 +145,7 @@ function startOver() {
   future.length = 0;
   lastKey = null;
   refresh();
-  speak('Back to your real grades. Undo brings your what-ifs back.');
+  speak(T('Back to your real grades. Undo brings your what-ifs back.'));
 }
 
 /** Brings the page up to date. live: a column is being pulled, so what's further down waits until it's let go. */
@@ -174,8 +187,8 @@ function drawNav() {
   };
   fill(
     nav,
-    `<button data-home data-key="n-all" ${ui.c ? '' : 'aria-current="page"'}>All classes</button>` +
-      CLASSES.map(c => `<button data-class="${c.id}" data-key="n-${c.id}" ${ui.c === c ? 'aria-current="page"' : ''}><span>${esc(c.n)}</span><b>${was(letter(c, true), letter(c))}</b></button>`).join(
+    `<button data-home data-key="n-all" ${ui.c ? '' : 'aria-current="page"'}>${T('All classes')}</button>` +
+      CLASSES.map(c => `<button data-class="${c.id}" data-key="n-${c.id}" ${ui.c === c ? 'aria-current="page"' : ''}><span>${esc(N(c.n))}</span><b>${was(letter(c, true), letter(c))}</b></button>`).join(
         '',
       ) +
       `<div><span>GPA</span><b>${was(gpaText(true), gpaText())}</b></div>`,
@@ -193,12 +206,12 @@ function showInNav() {
 /** The big letter on the right, and what stands next to it. */
 function gradeHTML(g, real, extra) {
   const other = g != null && real != null && round1(g) !== round1(real);
-  return `<div class="bp-grade${other ? ' if' : ''}"><div><b>${pct(g)}</b><span>${other ? `Really ${aOr(letterOf(real))}, ${pct(real)}` : extra}</span></div>${g == null ? '' : `<strong>${nice(letterOf(g))}</strong>`}</div>`;
+  return `<div class="bp-grade${other ? ' if' : ''}"><div><b>${pct(g)}</b><span>${other ? T('Really {0}, {1}', aOr(letterOf(real)), pct(real)) : extra}</span></div>${g == null ? '' : `<strong>${nice(letterOf(g))}</strong>`}</div>`;
 }
-const whatIfs = n => (n ? `<b>${plural(n, 'what-if')}</b> <button class="bp-link" data-over data-key="over">Start over</button>` : '');
+const whatIfs = n => (n ? `<b>${whatIfCount(n)}</b> <button class="bp-link" data-over data-key="over">${T('Start over')}</button>` : '');
 const upFrom = g => {
   const next = g == null ? null : nextUp(g);
-  return g == null ? 'Nothing counts right now' : next ? `${next.by.toFixed(1)} from ${aOr(next.letter)}` : 'As high as it goes';
+  return g == null ? T('Nothing counts right now') : next ? T('{0} from {1}', next.by.toFixed(1), aOr(next.letter)) : T('As high as it goes');
 };
 
 /* ---------- all classes ---------- */
@@ -207,7 +220,7 @@ function showHome() {
   plot = null;
   sizes.disconnect();
   view.innerHTML = `<div class="bp-head" id="bp-head"></div>
-    <div class="bp-classes">${CLASSES.map(c => `<button class="bp-class" data-class="${c.id}"><span class="a"></span><canvas></canvas></button>`).join('')}<section class="bp-class how"><h2>How to read these</h2><div id="bp-how"></div></section></div>${foot()}`;
+    <div class="bp-classes">${CLASSES.map(c => `<button class="bp-class" data-class="${c.id}"><span class="a"></span><canvas></canvas></button>`).join('')}<section class="bp-class how"><h2>${T('How to read these')}</h2><div id="bp-how"></div></section></div>${foot()}`;
   minis = CLASSES.map(c => {
     const box = $(`.bp-class[data-class="${c.id}"]`, view),
       p = new Plot($('canvas', box), { mini: true });
@@ -233,7 +246,7 @@ function updateHome(first) {
     real = overall(true);
   fill(
     $('#bp-head'),
-    `<div><h1>${esc(TERM || 'Your classes')}</h1><p>${whatIfs(n) || 'Open a class and try things out. Nothing here changes a real grade.'}</p></div>${gradeHTML(g, real, 'overall')}`,
+    `<div><h1>${esc(termName() || T('Your classes'))}</h1><p>${whatIfs(n) || T('Open a class and try things out. Nothing here changes a real grade.')}</p></div>${gradeHTML(g, real, T('overall'))}`,
   );
   for (const { c, box, plot: p } of minis) {
     const now = gradeOf(c),
@@ -242,7 +255,7 @@ function updateHome(first) {
       other = round1(now ?? 0) !== round1(was ?? 0);
     box.classList.toggle('if', other);
     $('.a', box).innerHTML =
-      `<h2 style="--n:${c.n.length}">${esc(c.n)}</h2><strong>${now == null ? '' : nice(letterOf(now))}</strong><span><b>${pct(now)}</b>, ${n ? plural(n, 'what-if') + (other ? `, really ${pct(was)}` : '') : upFrom(now).replace(/^As/, 'as')}</span>`;
+      `<h2 style="--n:${longOf(N(c.n))}">${esc(N(c.n))}</h2><strong>${now == null ? '' : nice(letterOf(now))}</strong><span><b>${pct(now)}</b>, ${n ? whatIfCount(n) + (other ? `, ${T('really {0}', pct(was))}` : '') : upFrom(now).replace(/^As /, 'as ')}</span>`;
     if (!first) p.go();
   }
 }
@@ -268,14 +281,14 @@ function drawHow() {
   const rect = (x, y, w, css) => `<path d="M${x} ${y}h${w}V${base}h${-w}z" ${css}/>`,
     word = (x, y, text, css = '') => `<text x="${x}" y="${y}" ${css}>${text}</text>`;
   const rules = [top, line - 4, line + 26, line + 56].map(y => `<path d="M0 ${y + 0.5}H${W}" stroke="#12121220"/>`).join('');
-  box.innerHTML = `<svg width="${full}" height="${Math.round(H * k)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMin" role="img" aria-label="Every column is a score. The wider it is the more it counts, the taller it is the better it went. The black line is your grade. Solid blue is a what-if, dashed is not graded yet.">${rules}
+  box.innerHTML = `<svg width="${full}" height="${Math.round(H * k)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMin" role="img" aria-label="${T('Every column is a score. The wider it is the more it counts, the taller it is the better it went. The black line is your grade. Solid blue is a what-if, dashed is not graded yet.')}">${rules}
     ${rect(a, 42, wide, 'fill="#cfdcf6"')}${tight ? '' : rect(b, 72, c - b, 'fill="#cfdcf6"')}<path d="M${a} ${base}V42H${b}${tight ? '' : `V72H${c}`}V${base}z" fill="none" stroke="#0041ba" stroke-width="2.5"/>${tight ? '' : `<path d="M${b} 72V${base}" stroke="#0041ba" stroke-opacity=".4"/>`}
     ${rect(c, 34, 48, 'fill="#0041ba"')}${rect(d + 1.5, 27, 47, 'fill="none" stroke="#0041ba" stroke-width="1.5" stroke-dasharray="5 4"')}
     <path d="M0 ${line}H${W}" stroke="#121212" stroke-width="2"/>
     <path d="M${a + 0.5} 159.5H${b - 0.5}M${a + 0.5} 154v11M${b - 0.5} 154v11M12.500 43V${base}M7 43.500h11M7 ${base - 0.5}h11" stroke="#121212"/>
-    ${word(a + 9, 86, 'Taller:')}${word(a + 9, 104, 'better')}${word(a + 9, 122, 'score')}${word(b + 9, 165, 'Wider: counts more')}
-    ${word(W, line - 9, 'Your grade', `text-anchor="end"${W < 330 ? ' style="font-size:14px;font-stretch:75%"' : ''}`)}
-    <g text-anchor="middle"><g fill="#fff">${word(c + 24, 86, 'What')}${word(c + 24, 104, 'if')}</g><g fill="#0041ba">${word(d + 25, 86, 'Not')}${word(d + 25, 104, 'yet')}</g></g></svg>`;
+    ${word(a + 9, 86, T('Taller:'))}${word(a + 9, 104, T('better'))}${word(a + 9, 122, T('score'))}${word(b + 9, 165, T('Wider: counts more'))}
+    ${word(W, line - 9, T('Your grade'), `text-anchor="end"${W < 330 ? ' style="font-size:14px;font-stretch:75%"' : ''}`)}
+    <g text-anchor="middle"><g fill="#fff">${word(c + 24, 86, T('What'))}${word(c + 24, 104, T('if'))}</g><g fill="#0041ba">${word(d + 25, 86, T('Not'))}${word(d + 25, 104, T('yet'))}</g></g></svg>`;
 }
 
 /* ---------- one class ---------- */
@@ -288,19 +301,19 @@ function showClass(c) {
     minis = [];
     sizes.disconnect();
     view.innerHTML = `<div class="bp-sheet">
-      <section class="bp-main" aria-label="Your scores">
+      <section class="bp-main" aria-label="${T('Your scores')}">
         <div class="bp-head" id="bp-head"></div>
         <div class="bp-graph" id="bp-graph"><canvas tabindex="0" role="application" aria-roledescription="graph"></canvas><div class="bp-grip" hidden></div><div class="bp-tip" hidden></div></div>
         <div class="bp-cats" id="bp-cats"></div>
         <div class="bp-dock" id="bp-dock"></div>
       </section>
-      <aside class="bp-side" aria-label="Reach a grade"><div class="bp-stick" id="bp-reach"><h2>Reach a grade</h2><h3>Still coming up</h3><ul class="bp-more" id="bp-more"></ul><p class="bp-ask" id="bp-ask"></p><ol class="bp-ladder" id="bp-ladder"></ol><button class="bp-link" id="bp-low" data-low>Show lower grades</button><p class="bp-tail" id="bp-tail">Lined-out grades can’t be reached with what’s coming up. Press one to see what would help.</p></div></aside>
+      <aside class="bp-side" aria-label="${T('Reach a grade')}"><div class="bp-stick" id="bp-reach"><h2>${T('Reach a grade')}</h2><h3>${T('Still coming up')}</h3><ul class="bp-more" id="bp-more"></ul><p class="bp-ask" id="bp-ask"></p><ol class="bp-ladder" id="bp-ladder"></ol><button class="bp-link" id="bp-low" data-low>${T('Show lower grades')}</button><p class="bp-tail" id="bp-tail">${T('Lined-out grades can’t be reached with what’s coming up. Press one to see what would help.')}</p></div></aside>
       <div class="bp-rest-of-it">
         <div class="bp-two">
-          <section><h2>Where your points went</h2><div id="bp-lost"></div></section>
-          <section><h2>${esc(TERM || 'Your grade')} so far</h2><p id="bp-far-say"></p><div class="bp-far" id="bp-far"></div></section>
+          <section><h2>${T('Where your points went')}</h2><div id="bp-lost"></div></section>
+          <section><h2>${esc(T('{0} so far', termName() || T('Your grade')))}</h2><p id="bp-far-say"></p><div class="bp-far" id="bp-far"></div></section>
         </div>
-        <section id="bp-list" aria-label="Every score"></section>
+        <section id="bp-list" aria-label="${T('Every score')}"></section>
       </div>
     </div>${foot(true)}`;
     plot = new Plot($('#bp-graph canvas'), { after: followGraph });
@@ -309,7 +322,7 @@ function showClass(c) {
     watch(plot.canvas);
     sizes.observe($('.bp-side'));
   }
-  plot.canvas.setAttribute('aria-label', `${c.n}, one column for every score. Left and right pick a score, up and down change it.`);
+  plot.canvas.setAttribute('aria-label', T('{0}, one column for every score. Left and right pick a score, up and down change it.', N(c.n)));
   drawCats();
   plot.show(c, stay);
   drawTools();
@@ -324,7 +337,7 @@ function showClass(c) {
 function drawHead() {
   const c = ui.c,
     g = gradeOf(c);
-  fill($('#bp-head'), `<div><h1 style="--n:${c.n.length};--word:${Math.max(...c.n.split(/[\s-]+/).map(w => w.length))}">${esc(c.n)}</h1><p>${whatIfs(changesIn(c)) || esc(whereOf(c))}</p></div>${gradeHTML(g, gradeOf(c, true), upFrom(g))}`);
+  fill($('#bp-head'), `<div><h1 style="--n:${longOf(N(c.n))};--word:${Math.max(...N(c.n).split(/[\s-]+/).map(longOf))}">${esc(N(c.n))}</h1><p>${whatIfs(changesIn(c)) || esc(whereOf(c))}</p></div>${gradeHTML(g, gradeOf(c, true), upFrom(g))}`);
 }
 
 /** The names under the blocks. Click one and it fills the graph. When they don't fit, they're a list. */
@@ -338,13 +351,13 @@ function drawCats() {
     box,
     c.cats
       .map((k, n) => {
-        return `<button class="bp-cat" data-zoom="${n}" data-key="z${n}" aria-pressed="${focus === n}" ${list && focus != null && focus !== n ? 'hidden' : ''}><b><i>${esc(k.n)}</i>${focus === n ? '' : icon('wide')}</b><span>${k.w}% of your grade</span><span class="av">${averageText(k)}</span></button>`;
+        return `<button class="bp-cat" data-zoom="${n}" data-key="z${n}" aria-pressed="${focus === n}" ${list && focus != null && focus !== n ? 'hidden' : ''}><b><i>${esc(N(k.n))}</i>${focus === n ? '' : icon('wide')}</b><span>${T('{0}% of your grade', k.w)}</span><span class="av">${averageText(k)}</span></button>`;
       })
-      .join('') + (focus == null ? '' : `<button class="bp-all" data-zoom="" data-key="zall">${icon('narrow')}Show everything</button>`),
+      .join('') + (focus == null ? '' : `<button class="bp-all" data-zoom="" data-key="zall">${icon('narrow')}${T('Show everything')}</button>`),
   );
   followGraph(plot);
 }
-const averageText = k => (average(k) != null ? `${pct(average(k))} average` : k.a.some(a => a.out) ? 'Nothing counted' : 'Nothing graded yet');
+const averageText = k => (average(k) != null ? T('{0} average', pct(average(k))) : T(k.a.some(a => a.out) ? 'Nothing counted' : 'Nothing graded yet'));
 const catAverages = () => $$('#bp-cats .av').forEach((el, n) => (el.textContent = averageText(ui.c.cats[n])));
 /** Runs with every frame of the graph: the names stay under their blocks. */
 function followGraph(p) {
@@ -394,7 +407,7 @@ function pick(a, { quiet = false } = {}) {
   drawDock();
   placeTip();
   $$('.bp-row').forEach(el => el.classList.toggle('on', !!a && +el.dataset.id === a.id));
-  if (a && !quiet) speak(`${a.t}, ${about(a)}`);
+  if (a && !quiet) speak(`${N(a.t)}, ${about(a)}`);
 }
 /** Picks a score from further down the page and brings the graph back into view. */
 function pickFrom(id) {
@@ -440,7 +453,7 @@ function letGo() {
   if (!moved) return false;
   if (snapshot() === before) past.pop();
   refresh();
-  speak(`${a.t}, ${about(a)}. Your grade: ${pct(gradeOf(ui.c))}`);
+  speak(T('{0}. Your grade: {1}', `${N(a.t)}, ${about(a)}`, pct(gradeOf(ui.c))));
   return true;
 }
 let shiftKeys = null;
@@ -545,8 +558,8 @@ function placeTip() {
   if (!q && !b) return void (tip.hidden = true);
   tip.hidden = false;
   tip.innerHTML = q
-    ? `<b>${esc(a.t)}</b><span>${shift && !drag ? (a.open && !a.goal ? `Click to put ${plain(a.s)} back` : a.v == null && !a.out ? 'Already a ?' : 'Click to make it a ?') : about(a)}</span>`
-    : `<b>${esc(b.k.n)}</b><span>${plural(b.k.a.length, 'score')}. Click to look closer.</span>`;
+    ? `<b>${esc(N(a.t))}</b><span>${shift && !drag ? (a.open && !a.goal ? T('Click to put {0} back', plain(a.s)) : T(a.v == null && !a.out ? 'Already a ?' : 'Click to make it a ?')) : about(a)}</span>`
+    : `<b>${esc(N(b.k.n))}</b><span>${count(b.k.a.length, '{0} score. Click to look closer.', '{0} scores. Click to look closer.')}</span>`;
   const x = q ? q.x + q.w / 2 : (b.x + b.right) / 2,
     top = q ? (q.empty > 0.5 || a.v == null ? plot.top : Math.min(q.y, q.real)) : Math.min(...b.cols.map(z => z.y));
   const w = tip.offsetWidth,
@@ -555,16 +568,16 @@ function placeTip() {
 }
 /** A score in words. */
 function about(a) {
-  if (a.out) return a.s == null ? 'Left out' : `Left out. It was ${inPoints(a, a.s)}`;
-  if (a.open) return `${a.goal ? `${inPoints(a)}. What you'd need` : 'You made this a ?'}. Real score: ${plain(a.s)}`;
-  if (!a.p && a.v == null) return 'Extra credit. Type the points you’d get';
-  if (a.v == null) return a.mine ? `Not taken yet, out of ${plain(a.p)}` : `Not graded yet${a.d ? `, due ${a.d}` : ''}`;
+  if (a.out) return a.s == null ? T('Left out') : T('Left out. It was {0}', inPoints(a, a.s));
+  if (a.open) return T('{0}. Real score: {1}', a.goal ? T('{0}. What you’d need', inPoints(a)) : T('You made this a ?'), plain(a.s));
+  if (!a.p && a.v == null) return T('Extra credit. Type the points you’d get');
+  if (a.v == null) return a.mine ? T('Not taken yet, out of {0}', plain(a.p)) : a.d ? T('Not graded yet, due {0}', a.d) : T('Not graded yet');
   const score = a.p ? `${inPoints(a)}, ${Math.round((a.v / a.p) * 100)}%` : inPoints(a);
-  if (a.goal) return `${score}. What you'd need`;
+  if (a.goal) return T('{0}. What you’d need', score);
   return a.s != null && a.v !== a.s
-    ? `${score}. Real score: ${plain(a.s)}`
+    ? T('{0}. Real score: {1}', score, plain(a.s))
     : droppedOf(catOf(ui.c, a)).has(a)
-      ? `${score}. Dropped, so it doesn’t count`
+      ? T('{0}. Dropped, so it doesn’t count', score)
       : a.s != null && a.d
         ? `${score}, ${a.d}`
         : score;
@@ -580,7 +593,7 @@ function setScore(a, v, live = false) {
     },
     { key: `s${a.id}`, ms: 200, live },
   );
-  speak(`${v == null ? 'Empty' : inPoints(a, v)}. Your grade: ${pct(gradeOf(ui.c))}`);
+  speak(T('{0}. Your grade: {1}', v == null ? T('Empty') : inPoints(a, v), pct(gradeOf(ui.c))));
 }
 function stepBy(n) {
   const a = ui.sel;
@@ -610,7 +623,7 @@ function drawDock() {
     if (dock.dataset.for === kind) return;
     dock.dataset.for = kind;
     dock.filled = null; // so picking the same score again fills it in again
-    dock.innerHTML = `<p class="bp-hint">${icon('pull')}${touch ? 'Tap a column to change its score.' : 'Pull a column, click it to type, or Shift+click to make it a ?.'}</p><ul class="bp-key${over ? ' four' : ''}" aria-label="Colors"><li>Real</li><li class="m">What if</li>${over ? '<li class="e">Extra credit</li>' : ''}<li class="x">Points you gave up</li><li class="q">Not graded yet</li></ul>`;
+    dock.innerHTML = `<p class="bp-hint">${icon('pull')}${T(touch ? 'Tap a column to change its score.' : 'Pull a column, click it to type, or Shift+click to make it a ?.')}</p><ul class="bp-key${over ? ' four' : ''}" aria-label="${T('Colors')}"><li>${T('Real')}</li><li class="m">${T('What if')}</li>${over ? `<li class="e">${T('Extra credit')}</li>` : ''}<li class="x">${T('Points you gave up')}</li><li class="q">${T('Not graded yet')}</li></ul>`;
     return;
   }
   const k = catOf(ui.c, a),
@@ -619,17 +632,17 @@ function drawDock() {
     dock.dataset.for = form;
     fill(
       dock,
-      `<div class="bp-ed" role="group" aria-label="${esc(a.t)}">
-        <div class="bp-two-b"><button data-near="-1" data-key="prev" aria-label="The score before this one">${icon('left')}</button><button data-near="1" data-key="next" aria-label="The next score">${icon('right')}</button></div>
-        <div class="bp-what"><b>${esc(a.t)}</b><span>${esc(k.n)}, ${a.mine ? 'you added this' : whenOf(a).replace(/^Due/, 'due')}</span></div>
+      `<div class="bp-ed" role="group" aria-label="${esc(N(a.t))}">
+        <div class="bp-two-b"><button data-near="-1" data-key="prev" aria-label="${T('The score before this one')}">${icon('left')}</button><button data-near="1" data-key="next" aria-label="${T('The next score')}">${icon('right')}</button></div>
+        <div class="bp-what"><b>${esc(N(a.t))}</b><span>${esc(N(k.n))}, ${a.mine ? T('you added this') : a.s == null && a.d ? T('due {0}', a.d) : whenOf(a)}</span></div>
         <div class="bp-num">${
           a.out
-            ? `<span>${a.s == null ? '' : `${inPoints(a, a.s)}, `}not counted</span>`
-            : `<button data-by="-1" data-key="less" aria-label="One point less">${icon('minus')}</button><input id="bp-score" data-key="score" inputmode="decimal" autocomplete="off" aria-label="Score" placeholder="?"><button data-by="1" data-key="more" aria-label="One point more">${icon('plus')}</button>${a.mine ? `<label>of<input id="bp-of" data-key="of" inputmode="numeric" autocomplete="off" aria-label="Out of how many points" value="${plain(a.p)}"></label>` : `<span>of ${plain(a.p)}</span>`}`
+            ? `<span>${a.s == null ? '' : `${inPoints(a, a.s)}, `}${T('not counted')}</span>`
+            : `<button data-by="-1" data-key="less" aria-label="${T('One point less')}">${icon('minus')}</button><input id="bp-score" data-key="score" inputmode="decimal" autocomplete="off" aria-label="${T('Score')}" placeholder="?"><button data-by="1" data-key="more" aria-label="${T('One point more')}">${icon('plus')}</button>${a.mine ? `<label>${T('of')}<input id="bp-of" data-key="of" inputmode="numeric" autocomplete="off" aria-label="${T('Out of how many points')}" value="${plain(a.p)}"></label>` : `<span>${T('of {0}', plain(a.p))}</span>`}`
         }</div>
         <div class="bp-fx"></div>
-        <div class="bp-do"><button class="bp-btn" data-ask data-key="ask">Make it ?</button>${a.mine ? '' : `<button class="bp-btn" data-back data-key="back"></button>`}<button class="bp-btn" data-out data-key="out">${a.mine ? 'Take it out' : a.out ? 'Count it again' : 'Leave it out'}</button></div>
-        <button class="bp-x" data-close data-key="close" aria-label="Close">${icon('x')}</button>
+        <div class="bp-do"><button class="bp-btn" data-ask data-key="ask">${T('Make it ?')}</button>${a.mine ? '' : `<button class="bp-btn" data-back data-key="back"></button>`}<button class="bp-btn" data-out data-key="out">${T(a.mine ? 'Take it out' : a.out ? 'Count it again' : 'Leave it out')}</button></div>
+        <button class="bp-x" data-close data-key="close" aria-label="${T('Close')}">${icon('x')}</button>
       </div>`,
     );
   }
@@ -647,12 +660,12 @@ function drawDock() {
   // the percent when it's what it is (or what you'd need), and what it does to your grade when you changed it
   const share = a.v == null ? '–' : a.p ? `${Math.round((a.v / a.p) * 100)}%` : `+${plain(a.v)}`,
     plainOne = by == null || a.goal;
-  const label = a.goal ? 'what you’d need' : by != null ? 'on your grade' : !a.p ? 'extra credit' : a.v != null ? 'your real score' : a.mine ? 'not taken yet' : 'not graded yet';
+  const label = T(a.goal ? 'what you’d need' : by != null ? 'on your grade' : !a.p ? 'extra credit' : a.v != null ? 'your real score' : a.mine ? 'not taken yet' : 'not graded yet');
   $('.bp-fx', dock).innerHTML = `<b class="${plainOne || !by ? 'same' : by < 0 ? 'down' : ''}">${plainOne ? share : signed(by)}</b><span>${label}</span>`;
   if (back) {
     back.hidden = a.s == null;
     turnOff(back, a.out || (a.v === a.s && !a.open));
-    back.textContent = `Back to ${plain(a.s ?? 0)}`;
+    back.textContent = T('Back to {0}', plain(a.s ?? 0));
   }
   turnOff($('[data-ask]', dock), a.out || a.v == null);
 }
@@ -672,30 +685,32 @@ function drawReach() {
     set = itemsOf(c).filter(a => a.p && a.s == null && !a.out && a.v != null && !a.goal);
   const more = c.cats.map((k, i) => {
     const left = k.a.filter(a => a.p && realOf(a) == null && !a.out),
-      names = left.filter(a => !a.mine).map(a => a.t);
-    return `<span>${esc(k.n)}${names.length ? `<small>${esc(names.join(', '))}</small>` : ''}</span><div class="bp-count"><button data-less="${i}" data-key="l${i}" aria-label="One less in ${esc(k.n)}" ${left.some(a => a.mine || a.open) ? '' : 'disabled'}>${icon('minus')}</button><b>${left.length}</b><button data-more="${i}" data-key="m${i}" aria-label="One more in ${esc(k.n)}">${icon('plus')}</button></div>`;
+      names = left.filter(a => !a.mine).map(a => N(a.t));
+    return `<span>${esc(N(k.n))}${names.length ? `<small>${esc(names.join(', '))}</small>` : ''}</span><div class="bp-count"><button data-less="${i}" data-key="l${i}" aria-label="${esc(T('One less in {0}', N(k.n)))}" ${left.some(a => a.mine || a.open) ? '' : 'disabled'}>${icon('minus')}</button><b>${left.length}</b><button data-more="${i}" data-key="m${i}" aria-label="${esc(T('One more in {0}', N(k.n)))}">${icon('plus')}</button></div>`;
   });
   const ask =
     n === 1
-      ? `What you’d need on <b>${esc(R.open[0].t)}</b>:`
+      ? T('What you’d need on {0}:', `<b>${esc(N(R.open[0].t))}</b>`)
       : n
-        ? `What you’d need on ${R.open.some(a => a.open) ? `<b>${n === 2 ? 'both' : `each of these ${n}`}</b>` : `<b>each of the ${n}</b> still coming up`}:`
+        ? R.open.some(a => a.open)
+          ? T('What you’d need on {0}:', `<b>${n === 2 ? T('both') : T('each of these {0}', n)}</b>`)
+          : T('What you’d need on <b>each of the {0}</b> still coming up:', n)
         : set.length
-          ? 'You filled in everything that’s coming up yourself. <span>Empty one to see what you’d need on it.</span>'
+          ? T('You filled in everything that’s coming up yourself. <span>Empty one to see what you’d need on it.</span>')
           : g == null
-            ? 'You left everything out, so there’s no grade. <span>Count a score again and this fills back in.</span>'
-            : `Nothing left to grade, so ${aOr(letterOf(g))} it is. <span>Is more coming up? Add it above.</span>`;
+            ? T('You left everything out, so there’s no grade. <span>Count a score again and this fills back in.</span>')
+            : T('Nothing left to grade, so {0} it is. <span>Is more coming up? Add it above.</span>', aOr(letterOf(g)));
   // everything under the first safe one is safe too
   const firstSafe = R.rows.findIndex(r => r.state === 'safe'),
     rows = g == null && !n ? [] : firstSafe < 0 ? R.rows : R.rows.slice(0, firstSafe + 1);
   const cut = ui.low || rows.length <= 9 || rows.findIndex(r => r.cut === c.goal) >= 8 ? rows.length : 8;
   const rung = r => {
-    const name = `<strong>${r.letter[0]}${r.letter[1] ? `<sup>${nice(r.letter[1])}</sup>` : ''}${r.letter === real ? '<em>now</em>' : ''}</strong>`;
-    if (r.state === 'safe') return `<div class="bp-rung safe">${name}<b>${n ? (r.letter === 'D-' ? 'Safe, even with zeros' : 'or better, even with zeros') : 'Yours'}</b></div>`;
+    const name = `<strong>${r.letter[0]}${r.letter[1] ? `<sup>${nice(r.letter[1])}</sup>` : ''}${r.letter === real ? `<em>${T('now')}</em>` : ''}</strong>`;
+    if (r.state === 'safe') return `<div class="bp-rung safe">${name}<b>${T(n ? (r.letter === 'D-' ? 'Safe, even with zeros' : 'or better, even with zeros') : 'Yours')}</b></div>`;
     const on = c.goal === r.cut || ui.why === r.cut,
       no = r.state === 'no';
-    const score = no ? 'can’t reach' : n === 1 ? `${needed(R.open[0], r.x)}/${plain(R.open[0].p)}` : `${Math.ceil(r.x * 100 - 1e-9)}%`;
-    return `<button class="bp-rung${no ? ' no' : ''}${on ? ' on' : ''}" data-cut="${r.cut}" data-key="c${r.cut}" aria-pressed="${on}" aria-label="${aOr(r.letter)}, ${no ? 'can’t be reached' : `you’d need ${score}`}">${name}${no ? '' : `<span class="bar"><i style="width:${(n === 1 ? needed(R.open[0], r.x) / R.open[0].p : r.x) * 100}%"></i></span>`}<b>${score}</b></button>${on ? why(c, R, r) : ''}`;
+    const score = no ? T('can’t reach') : n === 1 ? `${needed(R.open[0], r.x)}/${plain(R.open[0].p)}` : `${Math.ceil(r.x * 100 - 1e-9)}%`;
+    return `<button class="bp-rung${no ? ' no' : ''}${on ? ' on' : ''}" data-cut="${r.cut}" data-key="c${r.cut}" aria-pressed="${on}" aria-label="${aOr(r.letter)}, ${no ? T('can’t be reached') : T('you’d need {0}', score)}">${name}${no ? '' : `<span class="bar"><i style="width:${(n === 1 ? needed(R.open[0], r.x) / R.open[0].p : r.x) * 100}%"></i></span>`}<b>${score}</b></button>${on ? why(c, R, r) : ''}`;
   };
   fillRows($('#bp-more'), more);
   fill($('#bp-ask'), ask);
@@ -713,15 +728,15 @@ function why(c, R, r) {
         const all = same(a),
           many = all.length > 3;
         if (many && all[0] !== a) return '';
-        return `<li><span>${many ? `${all.length} you added in ${esc(catOf(c, a).n)}` : esc(a.t)}</span><b>${plain(needed(a, r.x))} of ${plain(a.p)}${many ? ' each' : ''}</b></li>`;
+        return `<li><span>${esc(many ? T('{0} you added in {1}', all.length, N(catOf(c, a).n)) : N(a.t))}</span><b>${T(many ? '{0} of {1} each' : '{0} of {1}', plain(needed(a, r.x)), plain(a.p))}</b></li>`;
       });
     return `<div class="bp-why"><ul>${lines.join('')}</ul></div>`;
   }
   const way = wayBack(c, r.cut),
     best = `${pct(R.best)}, ${aOr(letterOf(R.best))}`;
-  const first = R.open.length ? `With full marks on ${R.open.length === 1 ? 'it' : 'all of them'} you’d get ${best}.` : `Your grade is ${best}.`;
-  if (!way) return `<div class="bp-why"><p>${first}</p><p>Not even five more perfect scores would get you there.</p></div>`;
-  return `<div class="bp-why"><p>${first}</p><p>${way.n === 1 ? 'One more' : `${way.n} more`} in ${esc(way.k.n)} could bring ${aOr(r.letter)} back.</p><button class="bp-btn blue" data-bring="${c.cats.indexOf(way.k)}" data-n="${way.n}" data-for="${r.cut}">Add ${way.n === 1 ? 'one' : way.n} to ${esc(way.k.n)}</button></div>`;
+  const first = R.open.length ? T(R.open.length === 1 ? 'With full marks on it you’d get {0}.' : 'With full marks on all of them you’d get {0}.', best) : T('Your grade is {0}.', best);
+  if (!way) return `<div class="bp-why"><p>${first}</p><p>${T('Not even five more perfect scores would get you there.')}</p></div>`;
+  return `<div class="bp-why"><p>${first}</p><p>${T(way.n === 1 ? 'One more in {1} could bring {2} back.' : '{0} more in {1} could bring {2} back.', way.n, esc(N(way.k.n)), aOr(r.letter))}</p><button class="bp-btn blue" data-bring="${c.cats.indexOf(way.k)}" data-n="${way.n}" data-for="${r.cut}">${T(way.n === 1 ? 'Add one to {1}' : 'Add {0} to {1}', way.n, esc(N(way.k.n)))}</button></div>`;
 }
 /** Keeps the panel in sight while the page scrolls, as long as it fits. */
 function settleSide() {
@@ -734,11 +749,11 @@ function aimFor(cut) {
   if (row.state === 'no' && c.goal !== cut) {
     ui.why = ui.why === cut ? null : cut;
     change(() => (c.goal = null));
-    return speak(ui.why ? `${aOr(row.letter)} can't be reached` : '');
+    return speak(ui.why ? T('{0} can’t be reached', aOr(row.letter)) : '');
   }
   ui.why = null;
   change(() => (c.goal = c.goal === cut ? null : cut));
-  speak(c.goal ? `Showing what you'd need for ${aOr(row.letter)}` : 'Cleared');
+  speak(c.goal ? T('Showing what you’d need for {0}', aOr(row.letter)) : T('Cleared'));
 }
 
 /* ---------- where your points went, and the quarter so far ---------- */
@@ -749,14 +764,14 @@ function drawLost() {
     top = list.slice(0, 5),
     rest = list.slice(5),
     all = 100 - (gradeOf(ui.c) ?? 100);
-  if (!list.length) return fill($('#bp-lost'), gradeOf(ui.c) == null ? '<p>Nothing counts right now.</p>' : '<p>Nowhere. You have every point there is.</p>');
+  if (!list.length) return fill($('#bp-lost'), `<p>${T(gradeOf(ui.c) == null ? 'Nothing counts right now.' : 'Nowhere. You have every point there is.')}</p>`);
   const shown = top.map(q => round1(q.by)),
     left = extra ? round1(rest.reduce((sum, q) => sum + q.by, 0)) : round1(round1(all) - shown.reduce((a, b) => a + b, 0)),
     most = Math.max(top[0].by, left),
     bar = by => `<i style="width:${Math.max(2, (by / most) * 100)}%"></i>`;
   fill(
     $('#bp-lost'),
-    `<p>${round1(all) > 0 ? `The ${round1(all).toFixed(1)} between you and 100%.${round1(extra) > 0 ? ` Extra credit gave ${round1(extra).toFixed(1)} back.` : ''}` : 'You’re at 100% or more, even with these.'}</p><div class="bp-lost">${top.map((q, n) => `<button data-pick="${q.a.id}" data-key="p${q.a.id}"><span>${esc(q.a.t)}</span>${bar(q.by)}<b>${shown[n].toFixed(1)}</b></button>`).join('')}${left > 0 && (rest.length || ui.c.off) ? `<div class="rest"><span>${rest.length ? (rest.length === 1 ? 'One other' : `${rest.length} others`) : 'Rules your teacher set'}</span>${bar(left)}<b>${left.toFixed(1)}</b></div>` : ''}</div>`,
+    `<p>${round1(all) > 0 ? T('The {0} between you and 100%.', round1(all).toFixed(1)) + (round1(extra) > 0 ? ` ${T('Extra credit gave {0} back.', round1(extra).toFixed(1))}` : '') : T('You’re at 100% or more, even with these.')}</p><div class="bp-lost">${top.map((q, n) => `<button data-pick="${q.a.id}" data-key="p${q.a.id}"><span>${esc(N(q.a.t))}</span>${bar(q.by)}<b>${shown[n].toFixed(1)}</b></button>`).join('')}${left > 0 && (rest.length || ui.c.off) ? `<div class="rest"><span>${rest.length ? count(rest.length, 'One other', '{0} others') : T('Rules your teacher set')}</span>${bar(left)}<b>${left.toFixed(1)}</b></div>` : ''}</div>`,
   );
 }
 function drawFar() {
@@ -768,7 +783,7 @@ function drawFar() {
     H = box.clientHeight,
     say = $('#bp-far-say');
   if (!list.length) {
-    say.textContent = 'Nothing graded yet.';
+    say.textContent = T('Nothing graded yet.');
     return void (box.innerHTML = '');
   }
   const all = list.map(q => q.g),
@@ -785,7 +800,7 @@ function drawFar() {
   const grade = all[all.length - 1],
     best = Math.max(...all),
     worst = Math.min(...all);
-  say.textContent = best - worst < 0.05 ? 'Your real grade hasn’t moved.' : `Your real grade went between ${pct(worst)} and ${pct(best)}.`;
+  say.textContent = best - worst < 0.05 ? T('Your real grade hasn’t moved.') : T('Your real grade went between {0} and {1}.', pct(worst), pct(best));
   // the grade stays where it is until something is graded, so this goes in steps too
   const line = list.map((q, n) => (n ? `H${x(q.d)}V${y(q.g)}` : `M${x(q.d)} ${y(q.g)}`)).join('');
   const lines = [],
@@ -794,9 +809,9 @@ function drawFar() {
   for (let g = lo; g < hi; g += 10) letters.push(`<text x="4" y="${(y(g) + y(g + 10)) / 2 + 5}" style="font-weight:800;font-stretch:125%;font-size:14px">${letterOf(g)[0]}</text>`);
   const months = monthsBetween(first, last)
     .filter(d => dayOf(d) > first && dayOf(d) < last && x(d) > l + 60 && x(d) < W - r - 84)
-    .map(d => `<path d="M${x(d) + 0.5} ${H - b}v6" stroke="#121212"/><text x="${x(d) + 5}" y="${H - 6}">${d.slice(0, 3)}</text>`)
+    .map(d => `<path d="M${x(d) + 0.5} ${H - b}v6" stroke="#121212"/><text x="${x(d) + 5}" y="${H - 6}">${monthOf(d)}</text>`)
     .join('');
-  box.innerHTML = `<svg role="img" aria-label="Your real grade from ${list[0].d} to ${list[list.length - 1].d}: from ${pct(all[0])} to ${pct(grade)}">${lines.join('')}${letters.join('')}
+  box.innerHTML = `<svg role="img" aria-label="${T('Your real grade from {0} to {1}: from {2} to {3}', list[0].d, list[list.length - 1].d, pct(all[0]), pct(grade))}">${lines.join('')}${letters.join('')}
     <path d="M${l} ${H - b + 0.5}H${W - r + 14}" stroke="#121212"/>${months}<text x="${l}" y="${H - 6}">${list[0].d}</text><text x="${W - r}" y="${H - 6}" text-anchor="end">${list[list.length - 1].d}</text>
     <path d="${line}H${W - r + 14}V${H - b}H${x(list[0].d)}Z" fill="#cfdcf6"/><path d="${line}H${W - r + 14}" fill="none" stroke="#0041ba" stroke-width="2.5"/>
     <circle cx="${W - r + 14}" cy="${y(grade)}" r="5" fill="#0041ba" stroke="#ecece6" stroke-width="2"/><text x="${W - r + 26}" y="${y(grade) + 5}" style="fill:#121212;font-weight:800">${pct(grade)}</text>
@@ -812,7 +827,7 @@ function drawFar() {
     $('circle', at).setAttribute('cx', x(q.d));
     $('circle', at).setAttribute('cy', y(q.g));
     tip.hidden = false;
-    tip.innerHTML = `<b>${q.d}: ${pct(q.g)}, ${aOr(letterOf(q.g))}</b><span>${esc(q.t)}</span>`;
+    tip.innerHTML = `<b>${q.d}: ${pct(q.g)}, ${aOr(letterOf(q.g))}</b><span>${esc(N(q.t))}</span>`;
     tip.style.transform = `translate(${Math.round(clamp(x(q.d) - tip.offsetWidth / 2, 0, W - tip.offsetWidth))}px, ${y(q.g) > tip.offsetHeight + 20 ? y(q.g) - tip.offsetHeight - 14 : y(q.g) + 14}px)`;
   };
   box.onpointerleave = () => {
@@ -830,19 +845,19 @@ function drawList() {
     box = $('#bp-list');
   if (!$('#bp-find', box) !== all.length <= 15 || box.dataset.for !== c.id) {
     box.dataset.for = c.id;
-    box.innerHTML = `<div class="bp-find"><h2>Every score</h2>${all.length > 15 ? `<label>${icon('search')}<input id="bp-find" type="search" placeholder="Find a score" aria-label="Find a score" autocomplete="off"></label>` : ''}</div><div id="bp-groups"></div>`;
+    box.innerHTML = `<div class="bp-find"><h2>${T('Every score')}</h2>${all.length > 15 ? `<label>${icon('search')}<input id="bp-find" type="search" placeholder="${T('Find a score')}" aria-label="${T('Find a score')}" autocomplete="off"></label>` : ''}</div><div id="bp-groups"></div>`;
   }
   const groups = c.cats
     .map((k, i) => {
-      const hits = k.a.filter(a => !find || a.t.toLowerCase().includes(find)),
+      const hits = k.a.filter(a => !find || `${a.t}\n${N(a.t)}`.toLowerCase().includes(find)),
         whole = !!find || ui.open.has(i) || hits.length <= SHOWN + 1;
       const list = whole ? hits : hits.filter((a, n) => n < SHOWN || changed(a) || a === ui.sel),
         v = average(k);
       if (find && !hits.length) return '';
-      return `<section class="bp-group"><header><h2>${esc(k.n)}</h2><span>${k.w}% of your grade${v == null ? '' : `, ${pct(v)} average`}${k.drop ? `, lowest ${k.drop === 1 ? 'score' : k.drop} dropped` : ''}</span><button class="bp-link" data-more="${i}" data-key="a${i}">Add a score</button></header>${list.map(row).join('') || '<p class="bp-none">Nothing here yet.</p>'}${whole ? '' : `<button class="bp-rest" data-rest="${i}">Show all ${hits.length}</button>`}</section>`;
+      return `<section class="bp-group"><header><h2>${esc(N(k.n))}</h2><span>${T('{0}% of your grade', k.w)}${v == null ? '' : `, ${T('{0} average', pct(v))}`}${k.drop ? `, ${count(k.drop, 'lowest score dropped', 'lowest {0} dropped')}` : ''}</span><button class="bp-link" data-more="${i}" data-key="a${i}">${T('Add a score')}</button></header>${list.map(row).join('') || `<p class="bp-none">${T('Nothing here yet.')}</p>`}${whole ? '' : `<button class="bp-rest" data-rest="${i}">${T('Show all {0}', hits.length)}</button>`}</section>`;
     })
     .join('');
-  fill($('#bp-groups'), groups || `<p class="bp-none" style="padding:18px 24px 28px">Nothing called “${esc(ui.find.trim())}” in ${esc(c.n)}.</p>`);
+  fill($('#bp-groups'), groups || `<p class="bp-none" style="padding:18px 24px 28px">${T('Nothing called “{0}” in {1}.', esc(ui.find.trim()), esc(N(c.n)))}</p>`);
 }
 function row(a) {
   const by = effectOf(ui.c, a),
@@ -853,12 +868,12 @@ function row(a) {
     at = a.v == null ? 0 : (a.v / top) * 100;
   const css = `${top > full ? `--k:${full / top};--full:calc(5px + (100% - 12px) * ${full / top});--of:${over ? (full / a.v) * 100 : 100}%;` : ''}--at:calc(6px + (100% - 12px) * ${at / 100});${a.s != null && a.v !== a.s ? `--was:calc(5px + (100% - 12px) * ${a.s / top});` : ''}${a.out ? '' : realOf(a) == null || a.v > a.s ? '--fill:#0041ba' : a.v < a.s ? '--fill:#e3b5b0' : ''}`;
   const act = a.mine
-    ? `<button data-out="${a.id}" data-key="o${a.id}" title="Take it out" aria-label="Take out ${esc(a.t)}">${icon('x')}</button>`
-    : `${changed(a) ? `<button data-back="${a.id}" data-key="b${a.id}" title="Back to the real score" aria-label="Back to the real score, ${esc(a.t)}">${icon('undo')}</button>` : ''}<button data-out="${a.id}" data-key="o${a.id}" aria-pressed="${a.out}" title="${a.out ? 'Count it again' : 'Leave it out'}" aria-label="${a.out ? 'Count it again' : 'Leave it out'}, ${esc(a.t)}">${icon(a.out ? 'eyeoff' : 'eye')}</button>`;
+    ? `<button data-out="${a.id}" data-key="o${a.id}" title="${T('Take it out')}" aria-label="${esc(T('Take out {0}', N(a.t)))}">${icon('x')}</button>`
+    : `${changed(a) ? `<button data-back="${a.id}" data-key="b${a.id}" title="${T('Back to the real score')}" aria-label="${T('Back to the real score')}, ${esc(N(a.t))}">${icon('undo')}</button>` : ''}<button data-out="${a.id}" data-key="o${a.id}" aria-pressed="${a.out}" title="${T(a.out ? 'Count it again' : 'Leave it out')}" aria-label="${T(a.out ? 'Count it again' : 'Leave it out')}, ${esc(N(a.t))}">${icon(a.out ? 'eyeoff' : 'eye')}</button>`;
   return `<div class="bp-row${a.out ? ' out' : ''}${r > 0 ? ' up' : r < 0 ? ' down' : ''}${a === ui.sel ? ' on' : ''}" data-id="${a.id}">
-    <div class="nm"><b>${esc(a.t)}</b><span>${a.out ? 'Left out' : `${whenOf(a)}${a.p ? '' : ', extra credit'}`}</span></div>
-    <input class="bp-ruler${a.v == null ? ' empty' : ''}${top > full ? ' over' : ''}" type="range" min="0" max="${top}" step="${stepOf(a)}" value="${a.v ?? 0}" style="${css}" data-slide="${a.id}" data-key="r${a.id}" aria-label="${esc(a.t)}" aria-valuetext="${a.v == null ? 'empty' : inPoints(a)}" ${a.out ? 'disabled' : ''}>
-    <div class="sc"><input data-type="${a.id}" data-key="t${a.id}" value="${a.v == null ? '' : plain(a.v)}" placeholder="?" inputmode="decimal" autocomplete="off" aria-label="Score for ${esc(a.t)}" ${a.out ? 'disabled' : ''}>of ${plain(a.p)}</div>
+    <div class="nm"><b>${esc(N(a.t))}</b><span>${a.out ? T('Left out') : `${whenOf(a)}${a.p ? '' : `, ${T('extra credit')}`}`}</span></div>
+    <input class="bp-ruler${a.v == null ? ' empty' : ''}${top > full ? ' over' : ''}" type="range" min="0" max="${top}" step="${stepOf(a)}" value="${a.v ?? 0}" style="${css}" data-slide="${a.id}" data-key="r${a.id}" aria-label="${esc(N(a.t))}" aria-valuetext="${a.v == null ? T('empty') : inPoints(a)}" ${a.out ? 'disabled' : ''}>
+    <div class="sc"><input data-type="${a.id}" data-key="t${a.id}" value="${a.v == null ? '' : plain(a.v)}" placeholder="?" inputmode="decimal" autocomplete="off" aria-label="${esc(T('Score for {0}', N(a.t)))}" ${a.out ? 'disabled' : ''}>${T('of {0}', plain(a.p))}</div>
     <div class="fx">${by == null ? '' : signed(r)}</div>
     <div class="ac">${act}</div>
   </div>`;
@@ -868,22 +883,22 @@ function row(a) {
 function savePlan() {
   const now = snapshot();
   if (now === EMPTY || ui.plans.some(p => p.s === now)) return;
-  ui.plans.push({ id: ++ui.plan, name: `Plan ${ui.plan}`, s: now, n: changesAll(), gpa: gpaText() });
+  ui.plans.push({ id: ++ui.plan, name: T('Plan {0}', ui.plan), s: now, n: changesAll(), gpa: gpaText() });
   keep();
   drawTools();
   drawPlans();
 }
 function drawPlans() {
   const now = snapshot(),
-    all = [{ id: 0, name: 'Your real grades', s: EMPTY, gpa: gpaText(true) }, ...ui.plans];
+    all = [{ id: 0, name: T('Your real grades'), s: EMPTY, gpa: gpaText(true) }, ...ui.plans];
   fill(
     $('#bp-pop'),
-    `<h2>Plans</h2><p>Save your what-ifs, try something else, then flip between them.</p><ul>${all
+    `<h2>${T('Plans')}</h2><p>${T('Save your what-ifs, try something else, then flip between them.')}</p><ul>${all
       .map(
         p =>
-          `<li><div><b>${esc(p.name)}</b><span>${p.id ? `${plural(p.n, 'what-if')}, ` : ''}${p.gpa} GPA</span></div>${p.s === now ? '<span class="now">Showing</span>' : `<button class="bp-btn" data-plan="${p.id}" data-key="pl${p.id}">Show</button>`}${p.id ? `<button class="bp-x" data-drop="${p.id}" aria-label="Delete ${esc(p.name)}">${icon('trash')}</button>` : '<i></i>'}</li>`,
+          `<li><div><b>${esc(p.name)}</b><span>${p.id ? `${whatIfCount(p.n)}, ` : ''}${p.gpa} GPA</span></div>${p.s === now ? `<span class="now">${T('Showing')}</span>` : `<button class="bp-btn" data-plan="${p.id}" data-key="pl${p.id}">${T('Show')}</button>`}${p.id ? `<button class="bp-x" data-drop="${p.id}" aria-label="${esc(T('Delete {0}', p.name))}">${icon('trash')}</button>` : '<i></i>'}</li>`,
       )
-      .join('')}</ul><button class="bp-btn blue" data-save data-key="save" ${now === EMPTY || ui.plans.some(p => p.s === now) ? 'disabled' : ''}>Save what I have now</button>`,
+      .join('')}</ul><button class="bp-btn blue" data-save data-key="save" ${now === EMPTY || ui.plans.some(p => p.s === now) ? 'disabled' : ''}>${T('Save what I have now')}</button>`,
   );
   // the button you pressed may be gone now
   if (!$('#bp-pop').hidden && !site.contains(document.activeElement)) $('#bp-pop').focus();
@@ -952,7 +967,7 @@ function makeOpen(a) {
       offTarget();
       Object.assign(a, { v: null, out: false, goal: false, open: a.s != null });
     });
-  speak(`${a.t}, ${about(a)}. Your grade: ${pct(gradeOf(ui.c))}`);
+  speak(T('{0}. Your grade: {1}', `${N(a.t)}, ${about(a)}`, pct(gradeOf(ui.c))));
 }
 const putBack = a =>
   change(() => {
@@ -993,7 +1008,7 @@ const actions = {
       a = addTo(ui.c.cats[+n]);
     });
     if (fromList) pickFrom(a.id);
-    speak(`Added ${a.t}`);
+    speak(T('Added {0}', N(a.t)));
   },
   less: n =>
     change(() => {
@@ -1158,8 +1173,8 @@ function foot(inClass) {
   const link = (page, name) => `<a href="https://averages.io/${page}" target="_blank" rel="noopener">${name}</a>`;
   return `<footer class="bp-foot">${
     inClass
-      ? '<p>Nothing here changes a real grade or goes to Schoology. It’s all worked out from your scores on Averages.io.</p>'
-      : `<nav aria-label="Legal">${link('privacy-policy', 'Privacy')}${link('terms', 'Terms')}${link('your-data', 'Your data')}</nav>`
+      ? `<p>${T('Nothing here changes a real grade or goes to Schoology. It’s all worked out from your scores on Averages.io.')}</p>`
+      : `<nav aria-label="${T('Legal')}">${link('privacy-policy', T('Privacy'))}${link('terms', T('Terms'))}${link('your-data', T('Your data'))}</nav>`
   }
     <svg viewBox="0 0 1440 326" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${line('M-900 20.5H4000M-900 277H4000M24 -100V500M280.5 -100V500')}<g transform="translate(24 20.500) scale(.565)">${LOGO_DRAWN}</g><text x="322" y="276">blueprints</text></svg></footer>`;
 }

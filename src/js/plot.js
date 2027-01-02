@@ -761,7 +761,7 @@ class Plot {
       if (empty) return;
       this.faded(q.sa, () => {
         this.type(12.5, 500, 'normal');
-        this.words(a.p ? `of ${plain(a.p)}` : 'extra', mid, y + 16, 12.5, ground, solid ? '#fff' : SOFT, !a.p);
+        this.words(a.p ? T('of {0}', plain(a.p)) : T('extra'), mid, y + 16, 12.5, ground, solid ? '#fff' : SOFT, !a.p);
       });
     });
   }
@@ -802,7 +802,7 @@ class Plot {
       this.type(13, 500, 'normal');
       g.fillStyle = SOFT;
       g.textAlign = 'right';
-      g.fillText(`Real ${pct(gradeOf(this.c, true))}`, W - 10, L.real - 5);
+      g.fillText(T('Real {0}', pct(gradeOf(this.c, true))), W - 10, L.real - 5);
     });
     this.faded(L.goalOn, () => {
       this.faded(clamp((Math.abs(L.goal - L.y) - 5) / 5, 0, 1), () =>
@@ -867,7 +867,7 @@ class Plot {
       this.upright(right - this.px(1) / 2, y - 5, y + 5, INK);
       return;
     }
-    let text = b.k.n;
+    let text = N(b.k.n);
     for (const face of ['normal', 'semi-condensed', 'condensed', 'extra-condensed']) {
       this.type(13, 500, face);
       if (g.measureText(text).width <= w) break;
